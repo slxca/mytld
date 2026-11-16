@@ -3,6 +3,7 @@ import { parseQuery } from "@/lib/domain";
 import { ALL_TLDS } from "@/lib/tlds";
 import { authenticateKey, chargeCredits, CREDITS_CONTACT, getCredits, logRequest } from "@/lib/api-keys";
 import { checkMany } from "@/lib/lookup";
+import { clientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/ratelimit";
 import { getSettings } from "@/lib/settings";
 import { trackUsage } from "@/lib/stats";
@@ -97,7 +98,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ filter: 
     return errorResponse({ status: 503, code: "api_disabled", message: "The API is temporarily disabled. Please try again later." }, { "Retry-After": "300" });
   }
 
-  /* ── auth ── */
+  /* ── auth (per-IP limit first, so invalid keys can't hammer the database) ── */
+
+  if (!(await rateLimit(`api-ip:${clientIp(req.headers)}`, 120, 60))) {
+    return errorResponse({ status: 429, code: "rate_limited", message: "Too many requests." }, { "Retry-After": "60" });
+  }
 
   const owner = await authenticateKey(req.headers.get("authorization"));
 

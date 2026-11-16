@@ -24,8 +24,8 @@ export async function POST(req: Request) {
     return Response.json({ error: "rate_limited" }, { status: 429 });
   }
 
-  const raw = await req.text().catch(() => "");
-  if (raw.length > 32_768) return Response.json({ error: "too_large" }, { status: 413 });
+  const raw = await readLimited(req, 32_768);
+  if (raw === null) return Response.json({ error: "too_large" }, { status: 413 });
   let json: unknown = null;
   try {
     json = JSON.parse(raw);
@@ -67,4 +67,27 @@ export async function POST(req: Request) {
       Connection: "keep-alive",
     },
   });
+}
+
+/** Reads the body but stops at `max` bytes, so a chunked upload without Content-Length can't fill memory. */
+async function readLimited(req: Request, max: number): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > max) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return "";
+  }
+  return Buffer.concat(chunks).toString("utf8");
 }

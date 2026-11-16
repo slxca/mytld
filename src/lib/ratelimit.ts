@@ -16,7 +16,10 @@ export async function rateLimit(key: string, limit: number, windowSec: number): 
   const now = Date.now();
   const e = mem.get(k);
   if (!e || e.reset < now) {
-    if (mem.size > 10_000) mem.clear();
+    if (mem.size > 10_000) {
+      // drop expired windows only; clearing everything would reset every active limit
+      for (const [key, entry] of mem) if (entry.reset < now) mem.delete(key);
+    }
     mem.set(k, { n: 1, reset: now + windowSec * 1000 });
     return true;
   }
