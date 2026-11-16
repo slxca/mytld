@@ -12,6 +12,7 @@ const ERRORS: Record<string, string> = {
   Verification: "That sign-in link has expired or was already used. Request a new one.",
   AccessDenied: "Access was denied.",
   Banned: "This account has been suspended. Contact us if you think this is a mistake.",
+  SignupsClosed: "New sign-ups are paused right now. Existing accounts can still sign in.",
   RateLimited: "Too many sign-in emails requested. Please wait a few minutes and try again.",
   InvalidEmail: "That doesn't look like a valid email address.",
   Configuration: "Sign-in is temporarily unavailable. Please try again later.",
@@ -32,7 +33,7 @@ function relative(url: string | undefined): string {
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const [session, sp] = await Promise.all([auth(), searchParams]);
   const callback = relative(typeof sp.callbackUrl === "string" ? sp.callbackUrl : undefined);
-  if (session?.user) redirect(callback);
+  if (session?.user?.id) redirect(callback);
 
   const verify = Boolean(sp.verify);
   const error = typeof sp.error === "string" ? (ERRORS[sp.error] ?? "Something went wrong. Please try again.") : null;

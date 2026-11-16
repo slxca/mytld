@@ -8,6 +8,7 @@ import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { magicLinkEmail } from "@/lib/emails/magic-link";
 import { mailFrom } from "@/lib/mail";
 import { accounts, db, sessions, type UserRole, users, verificationTokens } from "@/db";
+import { getSettings } from "@/lib/settings";
 
 /**
  * Providers are only registered when their credentials are present, so the app
@@ -67,7 +68,10 @@ const config = {
       const email = user.email?.toLowerCase();
       if (!email) return true;
       const [row] = await db.select({ bannedAt: users.bannedAt }).from(users).where(eq(users.email, email)).limit(1);
-      return row?.bannedAt ? "/login?error=Banned" : true;
+      if (row?.bannedAt) return "/login?error=Banned";
+      // New accounts can be paused by admins; existing users always get in.
+      if (!row && !(await getSettings()).signupsEnabled) return "/login?error=SignupsClosed";
+      return true;
     },
     async jwt({ token, user }) {
       if (user?.id) token.uid = user.id;
@@ -87,6 +91,11 @@ const config = {
     },
   },
   events: {
+    async createUser({ user }) {
+      if (!user.id) return;
+      const { defaultCredits } = await getSettings();
+      await db.update(users).set({ apiCredits: defaultCredits }).where(eq(users.id, user.id));
+    },
     async signIn({ user }) {
       if (!user.id) return;
       const promote = user.email && ADMIN_EMAILS.has(user.email.toLowerCase());

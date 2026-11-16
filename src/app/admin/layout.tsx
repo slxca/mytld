@@ -7,20 +7,25 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const session = await auth();
+
   // 404 instead of 403: don't reveal that the area exists.
   if (!hasRole(session?.user?.role, "analyst")) notFound();
-  const isAdmin = hasRole(session!.user.role, "admin");
+
+  const role = session!.user.role;
+  const name = session!.user.name?.split(" ")[0] ?? null;
 
   return (
-    <main className="mx-auto w-full max-w-[960px] flex-1 px-5 pb-24 pt-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Admin · {session!.user.role}</p>
-          <h1 className="mt-3 font-display text-[32px] font-bold leading-none tracking-[-0.05em]">Control room.</h1>
-        </div>
-        <AdminTabs isAdmin={isAdmin} />
+    <main className="mx-auto w-full max-w-[960px] flex-1 px-5 pb-24 pt-10 sm:pt-14">
+      <p className="eyebrow">
+        Admin · <span className="text-brand">{role}</span>
+      </p>
+      <h1 className="mt-3 font-display text-[32px] font-bold leading-none tracking-[-0.05em]">{name ? `Hi, ${name}.` : "Control room."}</h1>
+
+      <div className="mt-8">
+        <AdminTabs isAdmin={hasRole(role, "admin")} />
       </div>
-      <div className="mt-10">{children}</div>
+
+      <div className="mt-8">{children}</div>
     </main>
   );
 }

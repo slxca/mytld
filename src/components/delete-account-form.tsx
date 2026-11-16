@@ -1,10 +1,15 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { type DeleteState, deleteAccount } from "@/app/account/actions";
+import { type DeleteState, deleteAccount } from "@/app/dashboard/account/actions";
+import { toast } from "@/components/ui/toast";
 
 export function DeleteAccountForm({ email }: { email: string }) {
-  const [state, action, pending] = useActionState<DeleteState, FormData>(deleteAccount, {});
+  const [state, action, pending] = useActionState<DeleteState, FormData>(async (prev, form) => {
+    const r = await deleteAccount(prev, form);
+    if (r.error) toast.error("Couldn't delete account", r.error);
+    return r;
+  }, {});
   const [value, setValue] = useState("");
   const match = value.trim().toLowerCase() === email.toLowerCase();
 

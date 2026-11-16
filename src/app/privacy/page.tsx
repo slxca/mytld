@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
+import { getSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy", alternates: { canonical: "/privacy", languages: { de: "/datenschutz" } } };
 
 // Describes what the code actually does. Have it reviewed before launch. It is not legal advice.
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { apiLogRetentionDays, auditLogRetentionDays } = await getSettings();
+
   return (
     <LegalPage title="Privacy policy" updated="November 2026" alternate="/datenschutz">
       <p>
@@ -47,6 +50,25 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2>API</h2>
+      <ul>
+        <li>
+          <strong>Keys:</strong> for each API key we store its name, a short prefix, a one-way hash (never the key itself), when it was created and when it was last
+          used. You can revoke keys at any time in your dashboard.
+        </li>
+        <li>
+          <strong>Request log:</strong> for every API request we store the time, the path filter, the name checked, the number of endings, the tokens used, the
+          status code and the key used. This powers your usage dashboard, the token accounting and abuse prevention. The log is deleted automatically after{" "}
+          {apiLogRetentionDays} days.
+        </li>
+        <li>
+          <strong>Account settings for the API:</strong> your token balance, whether API access is enabled and, if set, an individual rate limit. Kept as long as
+          your account exists.
+        </li>
+        <li>Rate limiting uses short-lived counters per account that expire after one minute.</li>
+        <li>Legal basis: Art. 6(1)(b) GDPR (providing the API you asked for) and Art. 6(1)(f) GDPR (preventing abuse).</li>
+      </ul>
+
       <h2>Accounts and sign-in</h2>
       <ul>
         <li>An account is optional. If you sign in, we store your email address and, if your provider supplies them, your name and profile picture.</li>
@@ -74,24 +96,53 @@ export default function PrivacyPage() {
         time of request). This data is needed to deliver the site and is not used to profile you.
       </p>
 
-      <h2>Your rights</h2>
-      <p>
-        You have the right to access, rectify, erase and restrict the processing of your data, the right to data portability, and the right to object (Art. 15–21
-        GDPR). Signed-in users can do the most common of these themselves on the <Link href="/account">account page</Link>: download all stored data as JSON, or
-        delete the account with all favorites immediately. For anything else, email <a href={`mailto:${site.contact}`}>{site.contact}</a>. You may also lodge a
-        complaint with a data protection supervisory authority.
-      </p>
-
       <h2>Usage statistics</h2>
       <p>
         We count how many searches and domain checks happen per day. These are anonymous totals without names, IP addresses or user ids, and they are deleted after
-        40 days. Administrators see aggregated figures (number of users, sign-ups, popular endings), never individual searches.
+        40 days. For the API we evaluate the request log in aggregated form (tokens and requests per day, response codes, path filters).
       </p>
 
-      <h2>Account suspension</h2>
+      <h2>Access by our team</h2>
+      <p>Access to personal data is limited by role and to what each task needs:</p>
+      <ul>
+        <li>
+          <strong>Analysts</strong> see aggregated statistics only (numbers of users, sign-ups, searches, API usage and popular endings). They cannot see
+          individual accounts.
+        </li>
+        <li>
+          <strong>Administrators</strong> can additionally see the account list with email address, name, role, sign-up date, last activity, token balance and the
+          number of favorites and API keys, as well as API usage per account in aggregated form (tokens per day, response codes). They never see which names you
+          searched or checked through the API, and never see your API keys.
+        </li>
+        <li>
+          Administrators can change roles, adjust token balances and rate limits, disable API access, revoke API keys, suspend and delete accounts, for example after
+          you ask for more tokens or to stop abuse. Legal basis: Art. 6(1)(b) and (f) GDPR.
+        </li>
+      </ul>
+
+      <h2>Account suspension and audit log</h2>
       <p>
-        To prevent abuse we may suspend accounts. Administrative actions on accounts (role changes, suspensions, deletions) are recorded in an internal audit log
-        with the acting administrator, the affected account and the time. Legal basis: Art. 6(1)(f) GDPR.
+        To prevent abuse we may suspend accounts. Every administrative action (role changes, token and rate-limit adjustments, API access, key revocations,
+        suspensions, deletions and setting changes) is recorded in an internal audit log with the acting administrator, the affected account (id and email
+        address), the action and the time. This serves accountability (Art. 5(2) GDPR) and is based on Art. 6(1)(f) GDPR. Entries are deleted automatically after{" "}
+        {auditLogRetentionDays} days, also if the affected account was deleted earlier.
+      </p>
+
+      <h2>Storage periods</h2>
+      <ul>
+        <li>Account, favorites and API keys: until you delete them or your account.</li>
+        <li>API request log: {apiLogRetentionDays} days.</li>
+        <li>Admin audit log: {auditLogRetentionDays} days.</li>
+        <li>Anonymous daily usage counters: 40 days.</li>
+        <li>Unused sign-in links: they expire after 24 hours and are then deleted.</li>
+      </ul>
+
+      <h2>Your rights</h2>
+      <p>
+        You have the right to access, rectify, erase and restrict the processing of your data, the right to data portability, and the right to object (Art. 15–21
+        GDPR). Signed-in users can do the most common of these themselves on the <Link href="/dashboard/account">account page</Link>: download all stored data as JSON (including API keys and usage), or
+        delete the account with all favorites, API keys and API logs immediately. For anything else, email <a href={`mailto:${site.contact}`}>{site.contact}</a>. You may also lodge a
+        complaint with a data protection supervisory authority.
       </p>
     </LegalPage>
   );

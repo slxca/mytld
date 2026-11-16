@@ -5,7 +5,7 @@ import { UserMenu } from "./user-menu";
 
 export async function SiteHeader() {
   const session = await auth();
-  const user = session?.user ?? null;
+  const user = session?.user?.id ? session.user : null;
 
   return (
     <header className="sticky top-0 z-40 bg-bg/90 backdrop-blur-md">
@@ -18,10 +18,16 @@ export async function SiteHeader() {
           <Link href="/favorites" className="text-muted transition-colors hover:text-fg">
             Favorites
           </Link>
+          <Link href="/docs" className="text-muted transition-colors hover:text-fg">
+            Docs
+          </Link>
           {user ? (
             <UserMenu user={{ name: user.name ?? null, email: user.email ?? null, image: user.image ?? null }} staff={hasRole(user.role, "analyst")} />
           ) : (
-            <Link href="/login" className="text-muted transition-colors hover:text-fg">
+            <Link
+              href="/login"
+              className="inline-flex h-8 items-center rounded-md bg-brand px-3.5 text-sm font-medium text-brand-ink transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-[0_0_0_4px_rgb(52_211_153/0.15)]"
+            >
               Sign in
             </Link>
           )}

@@ -37,12 +37,14 @@ async function favoriteCount(userId: string) {
   return r?.n ?? 0;
 }
 
-export async function addFavorite(input: FavoriteItem): Promise<void> {
+/** Returns "limit" instead of throwing: thrown messages are masked in production builds. */
+export async function addFavorite(input: FavoriteItem): Promise<"ok" | "limit"> {
   const userId = await requireUserId();
   const f = normalizeFavorite(input);
-  if (!f) return;
-  if ((await favoriteCount(userId)) >= MAX_FAVORITES) throw new Error("favorites_limit");
+  if (!f) return "ok";
+  if ((await favoriteCount(userId)) >= MAX_FAVORITES) return "limit";
   await db.insert(favorites).values({ userId, ...f }).onConflictDoNothing();
+  return "ok";
 }
 
 export async function removeFavorite(input: FavoriteItem): Promise<void> {
