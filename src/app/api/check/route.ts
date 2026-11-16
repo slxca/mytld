@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       };
       write(": ok\n\n"); // open the stream right away
       try {
-        await checkMany(domains, (r) => write(`data: ${JSON.stringify(r)}\n\n`), abort.signal);
+        await checkMany(domains, (r) => write(`data: ${JSON.stringify(r)}\n\n`), { signal: abort.signal });
         write("event: done\ndata: {}\n\n");
       } finally {
         try {

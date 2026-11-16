@@ -12,7 +12,9 @@ pnpm db:migrate
 pnpm dev
 ```
 
-## Lookup pipeline (`src/lib/lookup`)
+## Lookup pipeline (`@mytld/engine`)
+
+The search engine is the open-source package [`@mytld/engine`](https://www.npmjs.com/package/@mytld/engine) ([GitHub](https://github.com/my-tld/mytld-engine)). `src/lib/lookup.ts` configures it.
 
 Per domain, all concurrently, streamed to the client as SSE frames over `POST /api/check`:
 
