@@ -2,7 +2,7 @@
 # my.tld — production image for Coolify (Dockerfile build pack).
 #
 # Coolify settings:
-#   Build pack: Dockerfile · Port: 3000 · Healthcheck: handled by the image (/api/health)
+#   Build pack: Dockerfile · Ports Exposes: 3000 · Health check path: /api/health
 #   Env: DATABASE_URL, REDIS_URL, AUTH_SECRET, AUTH_URL=https://mytld.dev,
 #        AUTH_RESEND_KEY, AUTH_GITHUB_ID/SECRET, AUTH_GOOGLE_ID/SECRET, ADMIN_EMAILS
 # Migrations run automatically on container start (set SKIP_MIGRATIONS=1 to disable).
@@ -44,7 +44,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    HOSTNAME=0.0.0.0 \
+    HOSTNAME=:: \
     UV_THREADPOOL_SIZE=16
 
 RUN addgroup -S app && adduser -S app -G app
@@ -59,6 +59,6 @@ USER app
 EXPOSE 3000
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
-  CMD wget -qO- "http://127.0.0.1:${PORT}/api/health" >/dev/null || exit 1
+  CMD wget -qO- "http://localhost:${PORT}/api/health" >/dev/null || exit 1
 
 ENTRYPOINT ["./docker-entrypoint.sh"]
