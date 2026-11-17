@@ -20,6 +20,27 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
+    version: "1.3.0",
+    date: "2026-11-17",
+    title: "Redesign",
+    stage: "Release",
+    summary: "A denser, calmer interface: more results at a glance, light and dark mode, bulk search right in the search box and details for every domain.",
+    changes: [
+      ["new", "Light and dark mode with a theme switch. The system setting is the default."],
+      ["new", "Bulk mode in the search box: the field grows into a list for up to 500 domains, with CSV export."],
+      ["new", "Domain details in a side panel: registrar, registration and expiry date, nameservers and status from RDAP."],
+      ["new", "Registrar links for available names. Plain links, no affiliate tracking."],
+      ["new", "Your country's ending is ranked near the top, guessed from your browser language. You can turn it off."],
+      ["new", "Keyboard navigation: arrow keys move through results, Enter opens details, F saves, C copies."],
+      ["improved", "Results as a grid with filter chips for available, taken, unverified and saved."],
+      ["improved", "Dashboard with a sidebar: favorites with live status, account, settings and data & privacy."],
+      ["improved", "Admin area with KPI cards, trend lines and a new engine page for sources, latency and rate-limited registries."],
+      ["improved", "The data export now covers everything stored about an account."],
+      ["improved", "Accessibility: better contrast, screen reader announcements, a skip link and reduced motion support."],
+      ["improved", "A simpler home page without extra cards and recent searches."],
+    ],
+  },
+  {
     version: "1.2.0",
     date: "2026-11-16",
     title: "Public API & dashboard",
