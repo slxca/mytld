@@ -34,21 +34,15 @@ const nextConfig: NextConfig = {
     return [
       // Bulk search moved into the main search box.
       { source: "/bulk", destination: "/?mode=bulk", permanent: true },
-      // The landing page's internal path; its public URL is /mcp (see rewrites).
-      { source: "/mcp-server", destination: "/mcp", permanent: true },
+      // The MCP landing page moved into the docs.
+      { source: "/mcp-server", destination: "/docs/mcp", permanent: true },
+      // /mcp is the MCP endpoint; people opening it in a browser get its docs page.
+      { source: "/mcp", has: [{ type: "header", key: "accept", value: "(?=.*text/html).*" }], destination: "/docs/mcp", permanent: false },
     ];
   },
   // Self-contained server bundle for the Docker image (Coolify / Hetzner).
   output: "standalone",
   poweredByHeader: false,
-  // /mcp serves two audiences: browsers get the landing page, MCP clients the endpoint.
-  async rewrites() {
-    return {
-      beforeFiles: [{ source: "/mcp", has: [{ type: "header", key: "accept", value: "(?=.*text/html).*" }], destination: "/mcp-server" }],
-      afterFiles: [],
-      fallback: [],
-    };
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

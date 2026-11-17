@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocPage, linkCls, Section } from "@/components/docs/ui";
 import { InstallTabs, type InstallTab } from "@/components/mcp/install-tabs";
 import { site } from "@/lib/site";
 import { ALL_TLDS } from "@/lib/tlds";
@@ -7,8 +8,8 @@ import { ALL_TLDS } from "@/lib/tlds";
 /**
  * Landing page + docs for the MCP server.
  *
- * Served at /mcp: browsers (Accept: text/html) are rewritten here in next.config.ts,
- * MCP clients hit the endpoint in app/mcp/route.ts. Canonical is always /mcp.
+ * Browsers opening /mcp (Accept: text/html) are redirected here in next.config.ts;
+ * MCP clients hit the endpoint in app/mcp/route.ts.
  */
 
 const BASE = site.url.replace(/\/$/, "");
@@ -21,8 +22,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: ["MCP server", "Model Context Protocol", "domain availability", "domain checker", "Claude", "Cursor", "RDAP", "WHOIS", "AI agent tools"],
-  alternates: { canonical: "/mcp" },
-  openGraph: { type: "website", url: "/mcp", title: `${TITLE} · ${site.name}`, description: DESCRIPTION },
+  alternates: { canonical: "/docs/mcp" },
+  openGraph: { type: "website", url: "/docs/mcp", title: `${TITLE} · ${site.name}`, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: `${TITLE} · ${site.name}`, description: DESCRIPTION },
 };
 
@@ -86,24 +87,6 @@ const FAQ: [string, string][] = [
   ["Is it open source?", "The lookup engine is: @mytld/engine, MIT licensed, on GitHub."],
 ];
 
-/* ── layout bits (same as /docs) ── */
-
-const linkCls = "text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg";
-
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} className="mt-16 scroll-mt-20">
-      <h2 className="font-display text-2xl font-bold tracking-[-0.04em]">
-        <a href={`#${id}`} className="group inline-flex items-baseline gap-2">
-          <span className="font-mono text-base text-brand/60 transition-colors group-hover:text-brand">#</span>
-          {title}
-        </a>
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 function JsonLd() {
   const data = [
     {
@@ -115,7 +98,7 @@ function JsonLd() {
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
-      softwareHelp: `${BASE}/docs`,
+      softwareHelp: `${BASE}/docs/mcp`,
       publisher: { "@type": "Organization", name: site.name, url: BASE },
     },
     {
@@ -128,7 +111,7 @@ function JsonLd() {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: site.name, item: BASE },
-        { "@type": "ListItem", position: 2, name: "MCP server", item: ENDPOINT },
+        { "@type": "ListItem", position: 2, name: "MCP server", item: `${BASE}/docs/mcp` },
       ],
     },
   ];
@@ -141,35 +124,26 @@ function JsonLd() {
 
 export default function McpPage() {
   return (
-    <main className="mx-auto w-full max-w-[720px] flex-1 px-5 pb-24 pt-14 sm:pt-20">
+    <DocPage
+      eyebrow="Integrations"
+      title={
+        <>
+          Domain checks for your <span className="text-brand">AI tools</span>.
+        </>
+      }
+      intro={`Let Claude, Cursor and any MCP client check ${ALL_TLDS.length}+ endings with the same DNS-plus-registry verification as my.tld. Sign in with your my.tld account and ask.`}
+      toc={[
+        ["install", "Install"],
+        ["tools", "Tools"],
+        ["tokens", "Tokens"],
+        ["faq", "FAQ"],
+      ]}
+    >
       <JsonLd />
 
-      <p className="eyebrow !text-brand">MCP server</p>
-      <h1 className="mt-4 font-display text-[40px] font-bold leading-[1.05] tracking-[-0.05em]">
-        Domain checks for your <span className="text-brand">AI tools</span>.
-      </h1>
-      <p className="mt-4 max-w-[34rem] text-sm leading-6 text-muted">
-        Let Claude, Cursor and any MCP client check {ALL_TLDS.length}+ endings with the same DNS-plus-registry verification as my.tld. Sign in with your my.tld account
-        and ask.
-      </p>
-
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-faint">
+      <p className="mt-6 font-mono text-xs">
         <span className="select-all text-fg">{ENDPOINT}</span>
-      </div>
-
-      <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-faint">
-        {[
-          ["install", "Install"],
-          ["tools", "Tools"],
-          ["tokens", "Tokens"],
-          ["faq", "FAQ"],
-        ].map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="transition-colors hover:text-brand">
-            {label}
-          </a>
-        ))}
-      </nav>
-
+      </p>
       <Section id="install" title="Install">
         <p className="mt-3 text-sm leading-6 text-muted">
           Add the URL and sign in with your my.tld account when your client asks. No key to copy. Prefer a key? Create one in your{" "}
@@ -201,7 +175,7 @@ export default function McpPage() {
       <Section id="tokens" title="Tokens">
         <p className="mt-3 text-sm leading-6 text-muted">
           The hosted server bills exactly like the{" "}
-          <Link href="/docs" className={linkCls}>
+          <Link href="/docs/api" className={linkCls}>
             API
           </Link>
           : one token per checked ending, from the same free balance. Failed or invalid calls cost nothing. Every tool result shows what was used and what&apos;s left,
@@ -217,14 +191,17 @@ export default function McpPage() {
         <div className="mt-5 divide-y divide-line border-y border-line">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group py-4">
-              <summary className="cursor-pointer list-none text-sm text-fg marker:hidden">
-                <h3 className="inline">{q}</h3>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm text-fg [&::-webkit-details-marker]:hidden">
+                <h3>{q}</h3>
+                <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-faint transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" />
+                </svg>
               </summary>
               <p className="mt-2 text-sm leading-6 text-muted">{a}</p>
             </details>
           ))}
         </div>
       </Section>
-    </main>
+    </DocPage>
   );
 }

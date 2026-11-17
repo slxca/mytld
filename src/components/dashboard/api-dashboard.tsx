@@ -150,7 +150,7 @@ export function ApiDashboard({ initial }: { initial: UsageSnapshot }) {
           API docs
         </Link>
         . Using Claude, Cursor or another AI tool? The same keys work with the{" "}
-        <Link href="/mcp" prefetch={false} className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">
+        <Link href="/docs/mcp" className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">
           MCP server
         </Link>
         .
@@ -329,7 +329,7 @@ function AppsSection({ apps, onChange }: { apps: UsageSnapshot["apps"]; onChange
       {apps.length === 0 ? (
         <p className="mt-3 text-sm text-faint">
           No apps yet. AI tools like Claude Code or Cursor show up here after you sign in from them via the{" "}
-          <Link href="/mcp" prefetch={false} className="text-muted underline decoration-line-strong underline-offset-4 hover:text-fg">
+          <Link href="/docs/mcp" className="text-muted underline decoration-line-strong underline-offset-4 hover:text-fg">
             MCP server
           </Link>
           .
