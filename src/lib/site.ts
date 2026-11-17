@@ -1,6 +1,7 @@
 export const site = {
   name: "my.tld",
   url: process.env.AUTH_URL ?? "https://mytld.dev",
+  github: "https://github.com/my-tld",
   tagline: "Find a domain that's still free",
   description: "Check a name across 640 domain endings at once. Live DNS with registry verification. Free, no sign-up.",
   /** Set to the public repository URL once it exists; source links are hidden while empty. */

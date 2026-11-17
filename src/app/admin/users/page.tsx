@@ -1,39 +1,60 @@
-import { and, count, desc, eq, ilike, isNotNull, isNull, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth, hasRole } from "@/auth";
 import { UserActions } from "@/components/admin/user-actions";
-import { adminLog, db, favorites, type UserRole, userRole, users } from "@/db";
+import { Badge, fmtNum } from "@/components/admin/widgets";
+import { db, type UserRole, userRole, users } from "@/db";
+
+export const metadata = { title: "Users · Admin" };
 
 const PAGE = 25;
+
+const SORTS = {
+  joined: desc(users.createdAt),
+  seen: sql`${users.lastSeenAt} desc nulls last`,
+  tokens: desc(users.apiCredits),
+} as const;
+
+type Sort = keyof typeof SORTS;
+
 const fmt = (d: Date | null) => (d ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" }) : "—");
+
+function str(v: string | string[] | undefined) {
+  return typeof v === "string" ? v : "";
+}
 
 export default async function AdminUsersPage({ searchParams }: PageProps<"/admin/users">) {
   const session = await auth();
   if (!hasRole(session?.user?.role, "admin")) notFound();
-  const me = session!.user.id;
 
+  const me = session!.user.id;
   const sp = await searchParams;
-  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
-  const role = typeof sp.role === "string" && (userRole.enumValues as readonly string[]).includes(sp.role) ? (sp.role as UserRole) : null;
-  const status = sp.status === "banned" || sp.status === "active" ? sp.status : null;
-  const page = Math.max(1, Number(sp.page) || 1);
+
+  const q = str(sp.q).trim().slice(0, 100);
+  const role = (userRole.enumValues as readonly string[]).includes(str(sp.role)) ? (str(sp.role) as UserRole) : null;
+  const status = ["active", "banned", "api-off", "api-users"].includes(str(sp.status)) ? str(sp.status) : null;
+  const sort: Sort = str(sp.sort) in SORTS ? (str(sp.sort) as Sort) : "joined";
+  const page = Math.max(1, Math.min(10_000, Number(sp.page) || 1));
 
   const where: SQL[] = [];
+
   if (q) {
-    const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
-    where.push(or(ilike(users.email, like), ilike(users.name, like))!);
+    // Escape LIKE wildcards so "%" in the search box is literal.
+    const pattern = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    where.push(or(ilike(users.email, pattern), ilike(users.name, pattern), eq(users.id, q))!);
   }
+
   if (role) where.push(eq(users.role, role));
   if (status === "banned") where.push(isNotNull(users.bannedAt));
   if (status === "active") where.push(isNull(users.bannedAt));
+  if (status === "api-off") where.push(eq(users.apiEnabled, false));
+  if (status === "api-users") where.push(sql`exists (select 1 from "api_key" k where k."user_id" = "user"."id")`);
+
   const cond = where.length ? and(...where) : undefined;
 
-  const favCount = db.$with("fav_count").as(db.select({ userId: favorites.userId, n: count().as("n") }).from(favorites).groupBy(favorites.userId));
-
-  const [rows, [{ total }], log] = await Promise.all([
+  const [rows, [{ total }]] = await Promise.all([
     db
-      .with(favCount)
       .select({
         id: users.id,
         email: users.email,
@@ -42,37 +63,39 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
         createdAt: users.createdAt,
         lastSeenAt: users.lastSeenAt,
         bannedAt: users.bannedAt,
-        banReason: users.banReason,
-        favs: favCount.n,
+        credits: users.apiCredits,
+        apiEnabled: users.apiEnabled,
+        rateLimit: users.apiRateLimit,
+        // Qualified explicitly: inside a subquery Drizzle would render users.id as a bare "id".
+        keys: sql<number>`(select count(*)::int from "api_key" k where k."user_id" = "user"."id")`,
       })
       .from(users)
-      .leftJoin(favCount, eq(favCount.userId, users.id))
       .where(cond)
-      .orderBy(desc(users.createdAt))
+      .orderBy(SORTS[sort], desc(users.id))
       .limit(PAGE)
       .offset((page - 1) * PAGE),
     db.select({ total: count() }).from(users).where(cond),
-    db.select().from(adminLog).orderBy(desc(adminLog.createdAt)).limit(15),
   ]);
+
   const pages = Math.max(1, Math.ceil(total / PAGE));
 
   const href = (patch: Record<string, string | number | null>) => {
-    const p = new URLSearchParams();
-    const next = { q, role, status, page, ...patch };
-    for (const [k, v] of Object.entries(next)) if (v && !(k === "page" && v === 1)) p.set(k, String(v));
-    const s = p.toString();
+    const params = new URLSearchParams();
+    const merged = { q, role, status, sort: sort === "joined" ? null : sort, page: null, ...patch };
+    for (const [k, v] of Object.entries(merged)) if (v) params.set(k, String(v));
+    const s = params.toString();
     return `/admin/users${s ? `?${s}` : ""}`;
   };
 
   return (
-    <div className="space-y-12">
-      <form className="flex flex-wrap items-center gap-2" action="/admin/users">
+    <div>
+      <form className="flex flex-wrap gap-2" action="/admin/users">
         <input
           name="q"
           defaultValue={q}
-          placeholder="Search email or name"
+          placeholder="Search email, name or id"
           aria-label="Search users"
-          className="h-9 min-w-56 flex-1 rounded-md border border-line bg-surface px-3 text-sm outline-none placeholder:text-faint focus:border-brand/60"
+          className="h-9 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 text-sm outline-none placeholder:text-faint focus:border-line-strong"
         />
         <select name="role" defaultValue={role ?? ""} aria-label="Role" className="h-9 rounded-md border border-line bg-surface px-2 text-sm text-muted">
           <option value="">All roles</option>
@@ -86,48 +109,77 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
           <option value="">Any status</option>
           <option value="active">Active</option>
           <option value="banned">Banned</option>
+          <option value="api-users">Has API keys</option>
+          <option value="api-off">API disabled</option>
         </select>
-        <button className="h-9 rounded-md border border-line bg-raised px-3 text-sm hover:border-line-strong">Filter</button>
-        <span className="ml-auto font-mono text-xs text-faint">{total} users</span>
+        <select name="sort" defaultValue={sort} aria-label="Sort" className="h-9 rounded-md border border-line bg-surface px-2 text-sm text-muted">
+          <option value="joined">Newest</option>
+          <option value="seen">Last seen</option>
+          <option value="tokens">Most tokens</option>
+        </select>
+        <button className="h-9 rounded-md border border-line px-3 text-sm text-muted hover:text-fg">Apply</button>
       </form>
 
-      <div className="overflow-x-auto rounded-md border border-line">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead>
-            <tr className="border-b border-line text-left text-xs text-faint">
+      <p className="mt-4 text-xs text-faint">
+        {fmtNum(total)} {total === 1 ? "user" : "users"}
+        {(q || role || status) && (
+          <>
+            {" · "}
+            <Link href="/admin/users" className="hover:text-fg">
+              clear filters
+            </Link>
+          </>
+        )}
+      </p>
+
+      <div className="mt-3 overflow-x-auto rounded-md border border-line">
+        <table className="w-full min-w-[760px] text-left text-sm">
+          <thead className="bg-raised text-xs text-faint">
+            <tr>
               <th className="px-4 py-2.5 font-normal">User</th>
               <th className="px-2 py-2.5 font-normal">Role</th>
-              <th className="px-2 py-2.5 font-normal">Joined</th>
+              <th className="px-2 py-2.5 text-right font-normal">Tokens</th>
+              <th className="px-2 py-2.5 text-right font-normal">Keys</th>
               <th className="px-2 py-2.5 font-normal">Last seen</th>
-              <th className="px-2 py-2.5 text-right font-normal">Favs</th>
-              <th className="px-4 py-2.5 text-right font-normal">Actions</th>
+              <th className="px-2 py-2.5 font-normal">Joined</th>
+              <th className="px-4 py-2.5 text-right font-normal">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line bg-surface">
             {rows.map((u) => (
-              <tr key={u.id} className={u.bannedAt ? "bg-rose-500/[0.04]" : ""}>
-                <td className="max-w-[260px] px-4 py-3">
-                  <p className="truncate font-mono text-[13px] text-fg">{u.email ?? "—"}</p>
-                  <p className="truncate text-xs text-faint">
+              <tr key={u.id} className={u.bannedAt ? "bg-danger/[0.04]" : ""}>
+                <td className="max-w-[280px] px-4 py-3">
+                  <Link href={`/admin/users/${u.id}`} className="block truncate font-mono text-[13px] text-fg hover:text-brand">
+                    {u.email ?? "—"}
+                  </Link>
+                  <p className="flex items-center gap-1.5 truncate text-xs text-faint">
                     {u.name ?? "no name"}
                     {u.id === me && " · you"}
-                    {u.bannedAt && <span className="text-rose-300"> · banned {fmt(u.bannedAt)}{u.banReason ? ` — ${u.banReason}` : ""}</span>}
+                    {u.bannedAt && <Badge tone="danger">banned</Badge>}
+                    {!u.apiEnabled && <Badge tone="warn">api off</Badge>}
+                    {u.rateLimit !== null && <Badge>{u.rateLimit}/min</Badge>}
                   </p>
                 </td>
-                <td className="px-2 py-3" colSpan={1}>
-                  <span className="font-mono text-xs text-muted">{u.role}</span>
+                <td className="px-2 py-3">
+                  <Badge tone={u.role === "admin" ? "brand" : "neutral"}>{u.role}</Badge>
                 </td>
-                <td className="px-2 py-3 font-mono text-xs text-faint">{fmt(u.createdAt)}</td>
+                <td className="px-2 py-3 text-right font-mono text-xs text-muted">{fmtNum(u.credits)}</td>
+                <td className="px-2 py-3 text-right font-mono text-xs text-muted">{u.keys}</td>
                 <td className="px-2 py-3 font-mono text-xs text-faint">{fmt(u.lastSeenAt)}</td>
-                <td className="px-2 py-3 text-right font-mono text-xs text-muted">{u.favs ?? 0}</td>
+                <td className="px-2 py-3 font-mono text-xs text-faint">{fmt(u.createdAt)}</td>
                 <td className="px-4 py-3">
-                  <UserActions user={{ id: u.id, email: u.email, role: u.role, banned: Boolean(u.bannedAt) }} self={u.id === me} />
+                  <UserActions
+                    user={{ id: u.id, email: u.email, role: u.role, banned: Boolean(u.bannedAt), credits: u.credits, apiEnabled: u.apiEnabled, rateLimit: u.rateLimit }}
+                    self={u.id === me}
+                  />
                 </td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-faint">
+                <td colSpan={7} className="px-4 py-10 text-center text-faint">
                   No users match.
                 </td>
               </tr>
@@ -137,33 +189,26 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
       </div>
 
       {pages > 1 && (
-        <div className="flex items-center justify-between font-mono text-xs text-faint">
-          {page > 1 ? <Link href={href({ page: page - 1 })} className="hover:text-fg">← Prev</Link> : <span />}
-          <span>
-            Page {page} / {pages}
+        <div className="mt-4 flex items-center justify-between text-sm">
+          {page > 1 ? (
+            <Link href={href({ page: page - 1 })} className="text-muted hover:text-fg">
+              ← Previous
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="font-mono text-xs text-faint">
+            {page} / {pages}
           </span>
-          {page < pages ? <Link href={href({ page: page + 1 })} className="hover:text-fg">Next →</Link> : <span />}
+          {page < pages ? (
+            <Link href={href({ page: page + 1 })} className="text-muted hover:text-fg">
+              Next →
+            </Link>
+          ) : (
+            <span />
+          )}
         </div>
       )}
-
-      <section>
-        <p className="eyebrow">Audit log</p>
-        {log.length === 0 ? (
-          <p className="mt-3 text-sm text-faint">No admin actions yet.</p>
-        ) : (
-          <ul className="mt-3 divide-y divide-line rounded-md border border-line bg-surface font-mono text-xs">
-            {log.map((l) => (
-              <li key={l.id} className="flex flex-wrap gap-x-3 px-4 py-2.5">
-                <span className="text-faint">{l.createdAt.toISOString().slice(0, 16).replace("T", " ")}</span>
-                <span className="text-muted">{l.actorEmail ?? "deleted admin"}</span>
-                <span className="text-fg">{l.action}</span>
-                <span className="text-muted">{l.targetEmail ?? l.targetId}</span>
-                {l.detail && <span className="text-faint">{l.detail}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

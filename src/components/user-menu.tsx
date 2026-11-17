@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOutAction } from "@/app/actions";
+import { Icon } from "@/components/ui/icons";
 
 export function UserMenu({ user, staff = false }: { user: { name: string | null; email: string | null; image: string | null }; staff?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -45,19 +46,23 @@ export function UserMenu({ user, staff = false }: { user: { name: string | null;
             {user.name && <p className="truncate text-sm">{user.name}</p>}
             <p className="truncate text-xs text-faint">{user.email}</p>
           </div>
-          <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-muted hover:bg-raised hover:text-fg">
-            Account &amp; data
+          <Link role="menuitem" href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-raised hover:text-fg">
+            <Icon name="grid" className="h-3.5 w-3.5" />
+            Dashboard
           </Link>
           {staff && (
-            <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-muted hover:bg-raised hover:text-fg">
+            <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-raised hover:text-fg">
+              <Icon name="shield" className="h-3.5 w-3.5" />
               Admin
             </Link>
           )}
-          <Link role="menuitem" href="/favorites" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-muted hover:bg-raised hover:text-fg">
+          <Link role="menuitem" href="/dashboard/favorites" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-raised hover:text-fg">
+            <Icon name="star" className="h-3.5 w-3.5" />
             Favorites
           </Link>
           <form action={signOutAction}>
-            <button role="menuitem" className="w-full px-3 py-2 text-left text-sm text-muted hover:bg-raised hover:text-fg">
+            <button role="menuitem" className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-muted hover:bg-raised hover:text-fg">
+              <Icon name="logout" className="h-3.5 w-3.5" />
               Sign out
             </button>
           </form>

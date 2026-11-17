@@ -27,8 +27,13 @@ export default function OpengraphImage() {
           fontFamily: "monospace",
         }}
       >
-        <div style={{ display: "flex", fontSize: 36, fontWeight: 700 }}>
-          my<span style={{ color: "#34d399" }}>.</span>tld
+        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 36, fontWeight: 700 }}>
+          <svg viewBox="0 0 2000 2000" width={48} height={48}>
+            <rect width="2000" height="2000" rx="360" fill="#0b2a20" />
+            <circle cx="857" cy="857" r="405" fill="none" stroke="#34d399" strokeWidth="185" />
+            <path d="m1150 1150 395 395" stroke="#34d399" strokeWidth="170" strokeLinecap="round" />
+          </svg>
+          <span style={{ display: "flex" }}>my<span style={{ color: "#34d399" }}>.</span>tld</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: -2, fontFamily: "sans-serif" }}>Find a domain that’s</div>

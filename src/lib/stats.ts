@@ -42,7 +42,7 @@ async function usageSeries(n: number): Promise<{ requests: DailyPoint[]; domains
   }
 }
 
-async function coolingRegistries(): Promise<{ host: string; ttl: number }[]> {
+export async function coolingRegistries(): Promise<{ host: string; ttl: number }[]> {
   if (!redis || !redisReady()) return [];
   try {
     const keys = await redis.keys("rdap:cool:*");

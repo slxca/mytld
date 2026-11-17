@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { addFavorite, removeFavorite, syncFavorites } from "@/app/actions";
+import { toast } from "@/components/ui/toast";
 import { type FavoriteItem, favKey, normalizeFavorite } from "@/lib/favorites";
 
 const LS_KEY = "mytld:favorites:v1";
@@ -80,7 +81,19 @@ export function useFavorites(authed: boolean, initial: FavoriteItem[]) {
       }
 
       setServerItems((cur) => apply(cur, !exists));
-      (exists ? removeFavorite(f) : addFavorite(f)).catch(() => setServerItems((cur) => apply(cur, exists)));
+      const revert = () => setServerItems((cur) => apply(cur, exists));
+
+      (exists ? removeFavorite(f) : addFavorite(f))
+        .then((r) => {
+          if (r === "limit") {
+            revert();
+            toast.error("Favorites limit reached", "Remove a few favorites before adding more.");
+          }
+        })
+        .catch(() => {
+          revert();
+          toast.error("Couldn't update favorites", "Please try again.");
+        });
     },
     [authed, keys],
   );

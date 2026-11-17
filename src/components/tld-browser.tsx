@@ -135,6 +135,17 @@ export function TldBrowser({ authed, initialFavorites }: { authed: boolean; init
             </button>
           )}
         </div>
+        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-faint">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1 w-1 rounded-full bg-faint" aria-hidden /> Popular: checked in every search
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 16 16" className="h-3 w-3 text-brand" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
+              <path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6 6 2Z" />
+            </svg>
+            Pinned: always checked and shown first. Click an ending to pin it.
+          </span>
+        </p>
       </div>
 
       {/* grid */}

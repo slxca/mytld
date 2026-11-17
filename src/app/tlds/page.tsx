@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function TldsPage() {
   const session = await auth();
-  const user = session?.user ?? null;
+  const user = session?.user?.id ? session.user : null;
   const favorites = user ? await getFavorites().catch(() => []) : [];
 
   return (

@@ -12,11 +12,13 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "services:up": "docker compose up -d"
+    "services:up": "docker compose up -d",
+    "test": "node --test test/"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",
-    "@mytld/engine": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@mytld/engine": "^1.0.1",
     "@tanstack/react-virtual": "^3.14.26",
     "drizzle-orm": "^0.45.4",
     "ioredis": "^6.0.0",

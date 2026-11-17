@@ -30,6 +30,16 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      // Bulk search moved into the main search box.
+      { source: "/bulk", destination: "/?mode=bulk", permanent: true },
+      // The MCP landing page moved into the docs.
+      { source: "/mcp-server", destination: "/docs/mcp", permanent: true },
+      // /mcp is the MCP endpoint; people opening it in a browser get its docs page.
+      { source: "/mcp", has: [{ type: "header", key: "accept", value: "(?=.*text/html).*" }], destination: "/docs/mcp", permanent: false },
+    ];
+  },
   // Self-contained server bundle for the Docker image (Coolify / Hetzner).
   output: "standalone",
   poweredByHeader: false,

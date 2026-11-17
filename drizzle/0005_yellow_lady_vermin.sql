@@ -1,0 +1,1 @@
+ALTER TABLE "api_request" ADD COLUMN "source" text DEFAULT 'api' NOT NULL;
