@@ -99,6 +99,9 @@ export async function deleteUserCompletely(userId: string) {
   await db.transaction(async (tx) => {
     const [u] = await tx.select({ email: users.email }).from(users).where(eq(users.id, userId)).limit(1);
     if (u?.email) await tx.delete(verificationTokens).where(eq(verificationTokens.identifier, u.email));
+    // The audit trail stays, but without this person's address.
+    await tx.update(adminLog).set({ actorEmail: null }).where(eq(adminLog.actorId, userId));
+    await tx.update(adminLog).set({ targetEmail: null }).where(eq(adminLog.targetId, userId));
     await tx.delete(users).where(eq(users.id, userId));
   });
   invalidateUserState(userId);

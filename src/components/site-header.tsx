@@ -22,7 +22,7 @@ export async function SiteHeader() {
           <Link href="/docs" className="hidden text-muted sm:inline transition-colors hover:text-fg">
             Docs
           </Link>
-          <Link href="/mcp" className="hidden text-muted sm:inline transition-colors hover:text-fg">
+          <Link href="/mcp" prefetch={false} className="hidden text-muted sm:inline transition-colors hover:text-fg">
             MCP
           </Link>
           <ThemeToggle />

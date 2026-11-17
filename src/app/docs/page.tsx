@@ -131,7 +131,7 @@ export default async function DocsPage() {
         <Code>{"Authorization: Bearer mytld_…"}</Code>
         <p className="mt-4 text-sm leading-6 text-muted">
           <span className="text-fg">OAuth (MCP only).</span> AI tools connecting to the{" "}
-          <Link href="/mcp" className={linkCls}>
+          <Link href="/mcp" prefetch={false} className={linkCls}>
             MCP server
           </Link>{" "}
           can let users sign in instead of pasting a key: OAuth 2.1 with PKCE (S256), Client ID Metadata Documents or dynamic client registration, and tokens

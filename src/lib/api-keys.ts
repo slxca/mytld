@@ -67,6 +67,21 @@ export async function chargeCredits(userId: string, cost: number): Promise<numbe
   return row ? row.remaining : null;
 }
 
+/** Gives tokens back, e.g. for lookups that ended without a registry answer. */
+export async function refundCredits(userId: string, amount: number): Promise<number | null> {
+  if (amount <= 0) {
+    return null;
+  }
+
+  const [row] = await db
+    .update(users)
+    .set({ apiCredits: sql`${users.apiCredits} + ${amount}` })
+    .where(eq(users.id, userId))
+    .returning({ remaining: users.apiCredits });
+
+  return row?.remaining ?? null;
+}
+
 export async function getCredits(userId: string): Promise<number> {
   const [row] = await db.select({ credits: users.apiCredits }).from(users).where(eq(users.id, userId)).limit(1);
   return row?.credits ?? 0;

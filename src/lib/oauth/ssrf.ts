@@ -1,4 +1,5 @@
 import { lookup } from "node:dns/promises";
+import { request } from "node:https";
 import { isIP } from "node:net";
 
 /**
@@ -50,25 +51,94 @@ export function isPublicAddress(ip: string): boolean {
   return false;
 }
 
+export interface PinnedResponse {
+  status: number;
+  body: string;
+}
+
+class SsrfError extends Error {}
+
+export { SsrfError };
+
 /**
- * Validates a URL we're about to fetch: https, default port, a hostname (not an
- * IP literal) that resolves only to public addresses.
+ * GETs an https URL with a public hostname, safely:
  *
- * Note: a DNS rebind between this check and the fetch is still possible in theory;
- * the fetch itself disallows redirects and is size- and time-limited.
+ *  - the hostname is resolved once; every address must be public,
+ *  - the connection is pinned to that answer, so a DNS rebind can't swap it afterwards,
+ *  - no redirects, a size cap and a timeout.
+ *
+ * Throws {@link SsrfError} with a generic message; resolver details never leave the server.
  */
-export async function assertPublicHttpsUrl(raw: string): Promise<URL> {
-  const url = new URL(raw);
+export async function fetchPublicHttps(raw: string, { maxBytes, timeoutMs }: { maxBytes: number; timeoutMs: number }): Promise<PinnedResponse> {
+  let url: URL;
+
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new SsrfError("client_id is not a valid URL");
+  }
 
   if (url.protocol !== "https:" || url.port || url.username || url.password || isIP(url.hostname.replace(/^\[|\]$/g, ""))) {
-    throw new Error("client_id must be an https URL with a public hostname");
+    throw new SsrfError("client_id must be an https URL with a public hostname");
   }
 
-  const addresses = await lookup(url.hostname, { all: true });
+  const addresses = await lookup(url.hostname, { all: true }).catch(() => []);
 
-  if (!addresses.length || !addresses.every((a) => isPublicAddress(a.address))) {
-    throw new Error("client_id host does not resolve to a public address");
+  if (!addresses.length) {
+    throw new SsrfError("client_id host could not be resolved");
   }
 
-  return url;
+  if (!addresses.every((a) => isPublicAddress(a.address))) {
+    throw new SsrfError("client_id host does not resolve to a public address");
+  }
+
+  return new Promise((resolve, reject) => {
+    const fail = (message: string) => reject(new SsrfError(message));
+
+    const req = request(
+      url,
+      {
+        method: "GET",
+        headers: { accept: "application/json" },
+        timeout: timeoutMs,
+        // Pinned: connect to the addresses we validated, never resolve again.
+        lookup: (_host, options, callback) => {
+          const first = addresses[0];
+
+          if (options.all) {
+            (callback as (err: null, all: typeof addresses) => void)(null, addresses);
+          } else {
+            callback(null, first.address, first.family);
+          }
+        },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        let size = 0;
+
+        res.on("data", (chunk: Buffer) => {
+          size += chunk.length;
+
+          if (size > maxBytes) {
+            req.destroy();
+            fail("Client metadata document is too large.");
+            return;
+          }
+
+          chunks.push(chunk);
+        });
+
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8") }));
+        res.on("error", () => fail("Could not fetch the client metadata document."));
+      },
+    );
+
+    req.on("timeout", () => {
+      req.destroy();
+      fail("Could not fetch the client metadata document.");
+    });
+
+    req.on("error", () => fail("Could not fetch the client metadata document."));
+    req.end();
+  });
 }

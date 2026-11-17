@@ -1,6 +1,6 @@
 import "server-only";
 import type { DomainResult, DomainStatus } from "@mytld/engine";
-import { chargeCredits, CREDITS_CONTACT, getCredits } from "@/lib/api-keys";
+import { chargeCredits, CREDITS_CONTACT, getCredits, refundCredits } from "@/lib/api-keys";
 import { parseQuery } from "@/lib/domain";
 import { checkMany } from "@/lib/lookup";
 import { trackUsage } from "@/lib/stats";
@@ -141,7 +141,6 @@ export async function runCheck(
     });
   }
 
-  caller.log(200, { filter, name, tlds: cost, cost });
   trackUsage(cost);
 
   /* ── lookup ── */
@@ -150,6 +149,14 @@ export async function runCheck(
   const byDomain = new Map<string, DomainResult>();
 
   await checkMany(domains, (r) => byDomain.set(r.domain, r), { signal });
+
+  // Tokens pay for answers. A TLD whose registry gave none (blocked, timed out) is refunded.
+  const unanswered = domains.filter((d) => !byDomain.get(d)?.verified).length;
+  const refunded = signal?.aborted ? cost : unanswered;
+  const balance = (await refundCredits(caller.owner.userId, refunded)) ?? remaining;
+  const charged = cost - refunded;
+
+  caller.log(200, { filter, name, tlds: cost, cost: charged });
 
   const results = domains
     .map((domain, i): CheckResultItem => {
@@ -165,5 +172,5 @@ export async function runCheck(
     })
     .filter((r) => filter === "all" || r.status === filter);
 
-  return { domain: name, filter, cost, remaining, count: results.length, results };
+  return { domain: name, filter, cost: charged, remaining: balance, count: results.length, results };
 }

@@ -110,7 +110,7 @@ const config = {
 
 export const { handlers, auth, signIn, signOut } = NextAuth(config);
 
-/* ───────── user state cache (role + ban), 30 s ───────── */
+/* ───────── user state cache (role + ban), 10 s ───────── */
 
 type UserState = { role: UserRole; bannedAt: Date | null };
 const g = globalThis as unknown as { userState?: Map<string, { v: UserState | null; at: number }> };
@@ -118,7 +118,7 @@ const stateCache = (g.userState ??= new Map());
 
 async function getUserState(uid: string): Promise<UserState | null> {
   const hit = stateCache.get(uid);
-  if (hit && Date.now() - hit.at < 30_000) return hit.v;
+  if (hit && Date.now() - hit.at < 10_000) return hit.v;
   const [row] = await db
     .select({ role: users.role, bannedAt: users.bannedAt })
     .from(users)

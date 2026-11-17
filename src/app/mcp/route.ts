@@ -54,6 +54,11 @@ export async function POST(req: Request): Promise<Response> {
     return rpcError(400, -32700, "Parse error.");
   }
 
+  // The limits count HTTP requests, so a batch would multiply them.
+  if (Array.isArray(body)) {
+    return rpcError(400, -32600, "JSON-RPC batches are not supported. Send one request at a time.");
+  }
+
   /* ── auth (same checks and limits as the API) ── */
 
   let caller;

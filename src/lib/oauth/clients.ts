@@ -1,12 +1,12 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, oauthClients } from "@/db";
 import { TTL } from "./config";
 import { OAuthError } from "./errors";
 import { isAllowedRedirectUri } from "./redirect";
-import { assertPublicHttpsUrl } from "./ssrf";
+import { fetchPublicHttps, type PinnedResponse, SsrfError } from "./ssrf";
 
 /**
  * OAuth clients. Two ways in:
@@ -27,13 +27,22 @@ export interface OAuthClient {
   redirectUris: string[];
 }
 
+/** Registered-but-unused DCR clients are purged after a day, so this only bounds a burst. */
+const MAX_DCR_CLIENTS = 5000;
+
 const MAX_METADATA_BYTES = 16 * 1024;
 const FETCH_TIMEOUT_MS = 3000;
 
 const httpsUrl = z.url().refine((u) => u.startsWith("https://"), "must be https");
 
 const metadataSchema = z.object({
-  client_name: z.string().trim().min(1).max(100).optional(),
+  client_name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .refine((n) => !/[<>\u0000-\u001f]/.test(n), "must not contain markup or control characters")
+    .optional(),
   client_uri: httpsUrl.optional(),
   logo_uri: httpsUrl.optional(),
   redirect_uris: z.array(z.string()).min(1).max(20),
@@ -86,6 +95,13 @@ function fallbackName(metadata: ClientMetadata, id: string): string {
 /** RFC 7591. Returns the registration response body. */
 export async function registerClient(body: unknown) {
   const metadata = parseMetadata(body);
+
+  const [{ n }] = await db.select({ n: count() }).from(oauthClients).where(eq(oauthClients.kind, "dcr"));
+
+  if (n >= MAX_DCR_CLIENTS) {
+    throw new OAuthError("temporarily_unavailable", "Too many registered apps. Try again later.", 503);
+  }
+
   const id = `mcp_${randomBytes(18).toString("base64url")}`;
 
   const client: OAuthClient = {
@@ -119,32 +135,22 @@ export function isMetadataDocumentId(clientId: string): boolean {
 }
 
 async function fetchMetadataDocument(clientId: string): Promise<ClientMetadata> {
-  const url = await assertPublicHttpsUrl(clientId).catch((err: Error) => {
-    throw new OAuthError("invalid_client", err.message, 401);
-  });
-
-  let res: Response;
+  let res: PinnedResponse;
 
   try {
-    res = await fetch(url, {
-      redirect: "error",
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { accept: "application/json" },
-    });
-  } catch {
-    throw new OAuthError("invalid_client", "Could not fetch the client metadata document.", 401);
+    res = await fetchPublicHttps(clientId, { maxBytes: MAX_METADATA_BYTES, timeoutMs: FETCH_TIMEOUT_MS });
+  } catch (err) {
+    throw new OAuthError("invalid_client", err instanceof SsrfError ? err.message : "Could not fetch the client metadata document.", 401);
   }
 
-  if (!res.ok) {
+  if (res.status < 200 || res.status > 299) {
     throw new OAuthError("invalid_client", `Client metadata document answered HTTP ${res.status}.`, 401);
   }
-
-  const text = await readCapped(res, MAX_METADATA_BYTES);
 
   let json: unknown;
 
   try {
-    json = JSON.parse(text);
+    json = JSON.parse(res.body);
   } catch {
     throw new OAuthError("invalid_client", "Client metadata document is not valid JSON.", 401);
   }
@@ -155,32 +161,6 @@ async function fetchMetadataDocument(clientId: string): Promise<ClientMetadata> 
   }
 
   return parseMetadata(json);
-}
-
-async function readCapped(res: Response, limit: number): Promise<string> {
-  const reader = res.body?.getReader();
-
-  if (!reader) return "";
-
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-
-  while (true) {
-    const { done, value } = await reader.read();
-
-    if (done) break;
-
-    size += value.byteLength;
-
-    if (size > limit) {
-      await reader.cancel();
-      throw new OAuthError("invalid_client", "Client metadata document is too large.", 401);
-    }
-
-    chunks.push(value);
-  }
-
-  return Buffer.concat(chunks).toString("utf8");
 }
 
 /* ── lookup ── */

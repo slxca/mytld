@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, notExists, sql } from "drizzle-orm";
 import { db, oauthClients, oauthCodes, oauthGrants, oauthTokens } from "@/db";
 import { PREFIX, RESOURCE, TTL } from "./config";
 import { OAuthError } from "./errors";
@@ -144,27 +144,47 @@ export async function refreshTokens(input: { refreshToken: string; clientId: str
 
   const tokenHash = hash(input.refreshToken);
 
-  // Mark as used atomically; only the first of two concurrent requests gets a row back.
-  const [row] = await db
-    .update(oauthTokens)
-    .set({ usedAt: new Date() })
-    .where(and(eq(oauthTokens.hash, tokenHash), eq(oauthTokens.kind, "refresh"), isNull(oauthTokens.usedAt)))
-    .returning();
+  const [token] = await db
+    .select()
+    .from(oauthTokens)
+    .where(and(eq(oauthTokens.hash, tokenHash), eq(oauthTokens.kind, "refresh")))
+    .limit(1);
 
-  if (!row) {
-    const [reused] = await db.select({ grantId: oauthTokens.grantId }).from(oauthTokens).where(eq(oauthTokens.hash, tokenHash)).limit(1);
+  const invalid = () => new OAuthError("invalid_grant", "Refresh token is invalid, expired or already used.");
 
-    if (reused) {
-      await revokeGrant(reused.grantId);
-    }
-
-    throw new OAuthError("invalid_grant", "Refresh token is invalid, expired or already used.");
+  if (!token) {
+    throw invalid();
   }
 
-  const grant = await activeGrant(row.grantId);
+  // A token that was already used leaked: end the whole grant. Only for the client it was issued to.
+  if (token.usedAt) {
+    const reused = await activeGrant(token.grantId);
 
-  if (!grant || grant.clientId !== input.clientId || row.expiresAt < new Date()) {
-    throw new OAuthError("invalid_grant", "Refresh token is invalid, expired or already used.");
+    if (reused?.clientId === input.clientId) {
+      await revokeGrant(token.grantId);
+    }
+
+    throw invalid();
+  }
+
+  // Checked before the token is consumed, so a wrong client can't burn someone else's token.
+  const grant = await activeGrant(token.grantId);
+
+  if (!grant || grant.clientId !== input.clientId || token.expiresAt < new Date()) {
+    throw invalid();
+  }
+
+  // Mark as used atomically; only the first of two concurrent requests gets a row back.
+  const [claimed] = await db
+    .update(oauthTokens)
+    .set({ usedAt: new Date() })
+    .where(and(eq(oauthTokens.id, token.id), isNull(oauthTokens.usedAt)))
+    .returning({ id: oauthTokens.id });
+
+  if (!claimed) {
+    await revokeGrant(grant.id);
+
+    throw invalid();
   }
 
   // Drop this grant's expired tokens while we're here.
@@ -194,7 +214,8 @@ async function activeGrant(grantId: string) {
 
 /* ── resource server ── */
 
-const CACHE_MS = 30_000;
+/** Short, because revocation only clears the cache of the process that handled it. */
+const CACHE_MS = 5_000;
 
 const tokenCache = new Map<string, { owner: AccessTokenOwner | null; at: number }>();
 
@@ -253,4 +274,13 @@ export async function purgeExpired(): Promise<void> {
 
   await db.delete(oauthCodes).where(lt(oauthCodes.expiresAt, now));
   await db.delete(oauthTokens).where(lt(oauthTokens.expiresAt, now));
+
+  // Self-registered clients nobody ever consented to.
+  await db.delete(oauthClients).where(
+    and(
+      eq(oauthClients.kind, "dcr"),
+      lt(oauthClients.createdAt, new Date(now.getTime() - 86_400_000)),
+      notExists(db.select({ one: sql`1` }).from(oauthGrants).where(eq(oauthGrants.clientId, oauthClients.id))),
+    ),
+  );
 }

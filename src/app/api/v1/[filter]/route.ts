@@ -20,8 +20,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ filter: 
       throw new ApiError({ status: 404, code: "unknown_filter", message: `Unknown filter. Use one of: ${FILTERS.join(", ")}.` });
     }
 
-    const caller = await authorize(req.headers, { source: "api", filter });
     const query = new URL(req.url).searchParams;
+
+    if (query.getAll("domain").length > 1 || query.getAll("tlds").length > 1) {
+      throw new ApiError({ status: 400, code: "invalid_domain", message: "Send ?domain and ?tlds only once." });
+    }
+
+    const caller = await authorize(req.headers, { source: "api", filter });
     const body = await runCheck(caller, { domain: query.get("domain"), tlds: query.get("tlds") }, filter, req.signal);
 
     return Response.json(body, {
