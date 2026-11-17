@@ -38,11 +38,9 @@ const metadataSchema = z.object({
   logo_uri: httpsUrl.optional(),
   redirect_uris: z.array(z.string()).min(1).max(20),
   token_endpoint_auth_method: z.literal("none").optional().default("none"),
-  grant_types: z
-    .array(z.enum(["authorization_code", "refresh_token"]))
-    .optional()
-    .default(["authorization_code", "refresh_token"]),
-  response_types: z.array(z.literal("code")).optional().default(["code"]),
+  // Clients may list grant types we don't offer (e.g. device_code); we only ever use these two.
+  grant_types: z.array(z.string()).optional(),
+  response_types: z.array(z.string()).optional(),
 });
 
 type ClientMetadata = z.infer<typeof metadataSchema>;
@@ -107,7 +105,7 @@ export async function registerClient(body: unknown) {
     client_name: client.name,
     redirect_uris: client.redirectUris,
     token_endpoint_auth_method: "none",
-    grant_types: metadata.grant_types,
+    grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
     ...(client.uri ? { client_uri: client.uri } : {}),
     ...(client.logoUri ? { logo_uri: client.logoUri } : {}),
