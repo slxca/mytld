@@ -149,7 +149,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
           </thead>
           <tbody className="divide-y divide-line bg-surface">
             {rows.map((u) => (
-              <tr key={u.id} className={u.bannedAt ? "bg-rose-500/[0.04]" : ""}>
+              <tr key={u.id} className={u.bannedAt ? "bg-danger/[0.04]" : ""}>
                 <td className="max-w-[280px] px-4 py-3">
                   <Link href={`/admin/users/${u.id}`} className="block truncate font-mono text-[13px] text-fg hover:text-brand">
                     {u.email ?? "—"}

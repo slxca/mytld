@@ -24,7 +24,7 @@ export function RevokeKeyButton({ userId, keyId, name }: { userId: string; keyId
             else toast.error("Couldn't revoke key", r.error);
           });
         }}
-        className="h-7 shrink-0 rounded border border-line px-2 text-xs text-rose-300/80 hover:border-rose-400/40 disabled:opacity-50"
+        className="h-7 shrink-0 rounded border border-line px-2 text-xs text-danger/80 hover:border-danger/40 disabled:opacity-50"
       >
         Revoke
       </button>

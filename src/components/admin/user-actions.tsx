@@ -268,7 +268,7 @@ export function UserActions({ user, self, showDetails = true, afterDelete }: { u
                 type="button"
                 onClick={item.onSelect}
                 className={`flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-sm hover:bg-raised ${
-                  item.tone === "danger" ? "text-rose-300" : item.tone === "warn" ? "text-amber-200/90" : "text-muted hover:text-fg"
+                  item.tone === "danger" ? "text-danger" : item.tone === "warn" ? "text-warn/90" : "text-muted hover:text-fg"
                 }`}
               >
                 <Icon name={item.icon} className="h-3.5 w-3.5 opacity-80" />

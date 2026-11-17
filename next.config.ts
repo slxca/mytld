@@ -30,6 +30,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Bulk search moved into the main search box.
+  async redirects() {
+    return [{ source: "/bulk", destination: "/?mode=bulk", permanent: true }];
+  },
   // Self-contained server bundle for the Docker image (Coolify / Hetzner).
   output: "standalone",
   poweredByHeader: false,

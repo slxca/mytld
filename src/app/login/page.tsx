@@ -60,7 +60,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             Keep saved domains and pinned endings on every device. Search works without an account. No password, nothing to pay.
           </p>
 
-          {error && <p className="mt-8 rounded-md border border-rose-400/30 bg-rose-400/5 px-4 py-3 text-sm text-rose-200">{error}</p>}
+          {error && <p className="mt-8 rounded-md border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">{error}</p>}
 
           <div className="mt-10 max-w-sm">
             {enabledProviders.includes("resend") && (
@@ -110,7 +110,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               </div>
             )}
 
-            {enabledProviders.length === 0 && <p className="text-sm text-amber-200/80">No sign-in methods are configured.</p>}
+            {enabledProviders.length === 0 && <p className="text-sm text-warn/80">No sign-in methods are configured.</p>}
 
             <p className="mt-8 text-[13px] leading-6 text-faint">
               By continuing you agree to the{" "}

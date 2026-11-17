@@ -25,12 +25,12 @@ export function DeleteAccountForm({ email }: { email: string }) {
         onChange={(e) => setValue(e.target.value)}
         autoComplete="off"
         spellCheck={false}
-        className="mt-2 h-11 w-full rounded-md border border-line bg-surface px-3.5 font-mono text-sm outline-none focus:border-rose-400/60"
+        className="mt-2 h-11 w-full rounded-md border border-line bg-surface px-3.5 font-mono text-sm outline-none focus:border-danger/60"
       />
-      {state.error && <p className="mt-2 text-sm text-rose-300">{state.error}</p>}
+      {state.error && <p className="mt-2 text-sm text-danger">{state.error}</p>}
       <button
         disabled={!match || pending}
-        className="mt-3 h-10 rounded-md border border-rose-400/40 bg-rose-500/10 px-4 text-sm font-medium text-rose-200 transition-colors enabled:hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-3 h-10 rounded-md border border-danger/40 bg-danger/10 px-4 text-sm font-medium text-danger transition-colors enabled:hover:bg-danger/20 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {pending ? "Deleting…" : "Delete my account permanently"}
       </button>

@@ -56,7 +56,7 @@ export function UserMenu({ user, staff = false }: { user: { name: string | null;
               Admin
             </Link>
           )}
-          <Link role="menuitem" href="/favorites" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-raised hover:text-fg">
+          <Link role="menuitem" href="/dashboard/favorites" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-raised hover:text-fg">
             <Icon name="star" className="h-3.5 w-3.5" />
             Favorites
           </Link>

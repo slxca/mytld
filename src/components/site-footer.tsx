@@ -11,7 +11,7 @@ export function SiteFooter() {
   ];
   return (
     <footer className="mt-auto">
-      <div className="mx-auto flex max-w-[720px] flex-col gap-3 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-3 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <p className="eyebrow !text-faint">© {new Date().getFullYear()} my.tld</p>
           <a

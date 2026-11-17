@@ -29,7 +29,7 @@ const FAQ = [
 
 export function HomeInfo({ authed = false }: { authed?: boolean }) {
   return (
-    <div className="mt-28 space-y-24">
+    <div className="mt-20 space-y-24">
       <section>
         <p className="eyebrow">How it works</p>
         <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em]">Fast first, then certain.</h2>
@@ -49,7 +49,6 @@ export function HomeInfo({ authed = false }: { authed?: boolean }) {
 
       {!authed && (
         <section className="relative overflow-hidden rounded-lg border border-brand/20 bg-brand/[0.04] p-6 sm:p-8">
-          <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-brand/10 blur-3xl" />
           <p className="eyebrow !text-brand">Free account</p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em]">More with an account.</h2>
           <ul className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -68,7 +67,7 @@ export function HomeInfo({ authed = false }: { authed?: boolean }) {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/login"
-              className="inline-flex h-10 items-center rounded-md bg-brand px-5 text-sm font-medium text-brand-ink transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-[0_0_0_4px_rgb(52_211_153/0.15)]"
+              className="inline-flex h-10 items-center rounded-md bg-brand px-5 text-sm font-medium text-brand-ink transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-brand)_15%,transparent)]"
             >
               Sign in, it&apos;s free
             </Link>

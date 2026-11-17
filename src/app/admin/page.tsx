@@ -17,20 +17,20 @@ export default async function AdminOverviewPage() {
   const dom14 = s.usage.domains.reduce((a, p) => a + p.value, 0);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-6">
       <KpiGrid>
-        <Kpi label="Users" value={s.users.total} sub={`+${s.users.new7} this week`} />
+        <Kpi label="Users" value={s.users.total} sub={`+${s.users.new7} this week`} trend={s.signups.map((p) => p.value)} />
         <Kpi label="Active · 7d" value={s.users.active7} sub={`${s.users.new30} new in 30d`} />
-        <Kpi label="Searches · 14d" value={req14} sub={`${fmtNum(dom14)} domains checked`} />
+        <Kpi label="Searches · 14d" value={req14} sub={`${fmtNum(dom14)} domains checked`} trend={s.usage.requests.map((p) => p.value)} />
         <Kpi label="API tokens · 14d" value={api.tokens} sub={`${fmtNum(api.requests)} requests`} accent />
       </KpiGrid>
 
-      <div className="grid gap-12 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Chart title="Searches per day" points={s.usage.requests} />
         <Chart title="Sign-ups per day" points={s.signups} />
       </div>
 
-      <div className="grid gap-12 md:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Ranking title="Most pinned endings" rows={s.topPinned.map((r) => [`.${r.tld}`, r.n])} />
         <Ranking title="Saved domains by ending" rows={s.topSavedTlds.map((r) => [`.${r.tld}`, r.n])} />
         <Ranking
@@ -45,7 +45,7 @@ export default async function AdminOverviewPage() {
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <Link href="/admin/api" className="group rounded-md border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-raised">
+        <Link href="/admin/api" className="group rounded-card border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-raised">
           <p className="eyebrow">API</p>
           <p className="mt-2 text-sm text-muted">
             {fmtNum(api.activeUsers)} active users, {fmtNum(api.keys)} keys, {api.successRate.toFixed(1)}% successful requests.
@@ -55,7 +55,7 @@ export default async function AdminOverviewPage() {
           </p>
         </Link>
 
-        <div className="rounded-md border border-line bg-surface p-5">
+        <Link href="/admin/engine" className="group rounded-card border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-raised">
           <p className="eyebrow">Registry health</p>
           {s.cooling.length === 0 ? (
             <p className="mt-2 text-sm text-muted">All RDAP registries are answering. No rate-limit cooldowns active.</p>
@@ -64,12 +64,15 @@ export default async function AdminOverviewPage() {
               {s.cooling.map((c) => (
                 <li key={c.host} className="flex justify-between gap-3">
                   <span className="truncate font-mono text-muted">{c.host}</span>
-                  <span className="shrink-0 text-amber-300/80">{Math.ceil(c.ttl / 60)} min</span>
+                  <span className="shrink-0 text-warn/80">{Math.ceil(c.ttl / 60)} min</span>
                 </li>
               ))}
             </ul>
           )}
-        </div>
+          <p className="mt-4 text-sm text-muted group-hover:text-fg">
+            Engine details <span aria-hidden>→</span>
+          </p>
+        </Link>
       </section>
 
       <p className="text-[12px] leading-5 text-faint">

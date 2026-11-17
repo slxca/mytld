@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth, hasRole } from "@/auth";
-import { AdminTabs } from "@/components/admin/admin-tabs";
+import { AdminTabs, AdminTitle } from "@/components/admin/admin-tabs";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -12,20 +12,23 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   if (!hasRole(session?.user?.role, "analyst")) notFound();
 
   const role = session!.user.role;
-  const name = session!.user.name?.split(" ")[0] ?? null;
 
   return (
-    <main className="mx-auto w-full max-w-[960px] flex-1 px-5 pb-24 pt-10 sm:pt-14">
-      <p className="eyebrow">
-        Admin · <span className="text-brand">{role}</span>
-      </p>
-      <h1 className="mt-3 font-display text-[32px] font-bold leading-none tracking-[-0.05em]">{name ? `Hi, ${name}.` : "Control room."}</h1>
+    <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 pb-24 pt-10 sm:pt-14">
+      <div className="md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
+        <aside className="md:sticky md:top-20 md:self-start">
+          <p className="eyebrow mb-4 hidden items-center gap-2 md:flex">
+            Admin
+            <span className="rounded border border-brand/30 bg-brand/10 px-1.5 py-0.5 text-[10px] text-brand">{role}</span>
+          </p>
+          <AdminTabs isAdmin={hasRole(role, "admin")} />
+        </aside>
 
-      <div className="mt-8">
-        <AdminTabs isAdmin={hasRole(role, "admin")} />
+        <div className="mt-8 min-w-0 md:mt-0">
+          <AdminTitle />
+          {children}
+        </div>
       </div>
-
-      <div className="mt-8">{children}</div>
     </main>
   );
 }

@@ -1,3 +1,5 @@
+import { Sparkline } from "../ui/primitives";
+
 const nf = new Intl.NumberFormat("en-US");
 
 export function fmtNum(n: number) {
@@ -5,17 +7,18 @@ export function fmtNum(n: number) {
 }
 
 export function KpiGrid({ children }: { children: React.ReactNode }) {
-  return <section className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-4">{children}</section>;
+  return <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</section>;
 }
 
-export function Kpi({ label, value, sub, accent = false }: { label: string; value: string | number; sub?: string; accent?: boolean }) {
+export function Kpi({ label, value, sub, accent = false, trend }: { label: string; value: string | number; sub?: string; accent?: boolean; trend?: number[] }) {
   return (
-    <div className="bg-bg px-5 py-5">
+    <div className="rounded-card border border-line bg-surface px-5 pb-4 pt-5">
       <p className="eyebrow !text-faint">{label}</p>
       <p className={`mt-2 font-display text-3xl font-bold tracking-[-0.04em] tabular-nums ${accent ? "text-brand" : ""}`}>
         {typeof value === "number" ? nf.format(value) : value}
       </p>
       {sub && <p className="mt-1 text-xs text-faint">{sub}</p>}
+      {trend && trend.length > 1 && <Sparkline values={trend} className="mt-3 h-8 w-full" />}
     </div>
   );
 }
@@ -24,7 +27,7 @@ export function Chart({ title, points, unit = "" }: { title: string; points: { d
   const max = Math.max(1, ...points.map((p) => p.value));
 
   return (
-    <section>
+    <section className="rounded-card border border-line bg-surface p-5">
       <div className="flex items-baseline justify-between">
         <p className="eyebrow">{title}</p>
         <p className="font-mono text-[11px] text-faint">{points.length} days · UTC</p>
@@ -52,7 +55,7 @@ export function Ranking({ title, rows, empty = "No data yet." }: { title: string
   const max = Math.max(1, ...rows.map((r) => r[1]));
 
   return (
-    <section>
+    <section className="rounded-card border border-line bg-surface p-5">
       <p className="eyebrow">{title}</p>
       {rows.length === 0 ? (
         <p className="mt-3 text-sm text-faint">{empty}</p>
@@ -75,8 +78,8 @@ export function Badge({ children, tone = "neutral" }: { children: React.ReactNod
   const cls = {
     neutral: "border-line text-faint",
     brand: "border-brand/30 bg-brand/10 text-brand",
-    warn: "border-amber-300/25 bg-amber-300/10 text-amber-200",
-    danger: "border-rose-400/25 bg-rose-500/10 text-rose-300",
+    warn: "border-warn/25 bg-warn/10 text-warn",
+    danger: "border-danger/25 bg-danger/10 text-danger",
   }[tone];
 
   return <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase leading-none tracking-wider ${cls}`}>{children}</span>;

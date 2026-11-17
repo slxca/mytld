@@ -164,7 +164,7 @@ function DialogView({ request, onClose }: { request: Request; onClose: (result: 
           </label>
         )}
 
-        {error && <p className="mt-2 text-sm text-rose-300">{error}</p>}
+        {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
         <div className="mt-5 flex justify-end gap-2">
           <button
@@ -178,7 +178,7 @@ function DialogView({ request, onClose }: { request: Request; onClose: (result: 
             ref={confirmRef}
             type="submit"
             className={`h-9 rounded-md px-3.5 text-sm font-medium transition-opacity hover:opacity-90 ${
-              danger ? "bg-rose-500/90 text-white" : "bg-brand text-brand-ink"
+              danger ? "bg-danger/90 text-white" : "bg-brand text-brand-ink"
             }`}
           >
             {options.confirmLabel ?? (isPrompt ? "Save" : "Confirm")}

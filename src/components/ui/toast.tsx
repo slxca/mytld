@@ -48,7 +48,7 @@ const getServerSnapshot = (): Toast[] => [];
 
 const STYLE: Record<ToastKind, { icon: "check" | "ban" | "star"; cls: string }> = {
   success: { icon: "check", cls: "text-brand" },
-  error: { icon: "ban", cls: "text-rose-300" },
+  error: { icon: "ban", cls: "text-danger" },
   info: { icon: "star", cls: "text-muted" },
 };
 

@@ -131,7 +131,7 @@ export function ApiDashboard({ initial }: { initial: UsageSnapshot }) {
                       {r.tlds ? ` · ${r.tlds} ${r.tlds === 1 ? "TLD" : "TLDs"}` : ""}
                     </td>
                     <td className="max-w-[120px] truncate px-2 py-2 text-xs text-faint">{r.key ?? "revoked"}</td>
-                    <td className={`px-2 py-2 text-right font-mono text-xs ${r.status === 200 ? "text-brand" : "text-amber-200/80"}`}>{r.status}</td>
+                    <td className={`px-2 py-2 text-right font-mono text-xs ${r.status === 200 ? "text-brand" : "text-warn/80"}`}>{r.status}</td>
                     <td className="px-3 py-2 text-right font-mono text-xs text-fg">{r.cost ? `−${nf.format(r.cost)}` : "0"}</td>
                   </tr>
                 ))}
@@ -274,7 +274,7 @@ function KeysSection({ keys, onChange }: { keys: UsageSnapshot["keys"]; onChange
                 type="button"
                 disabled={pending}
                 onClick={() => revoke(k.id, k.name)}
-                className="h-7 shrink-0 rounded border border-line px-2 text-xs text-rose-300/80 hover:border-rose-400/40"
+                className="h-7 shrink-0 rounded border border-line px-2 text-xs text-danger/80 hover:border-danger/40"
               >
                 Revoke
               </button>

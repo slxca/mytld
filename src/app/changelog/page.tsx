@@ -90,8 +90,8 @@ const RELEASES: Release[] = [
 
 const KIND: Record<Kind, { label: string; cls: string }> = {
   new: { label: "New", cls: "border-brand/30 bg-brand/10 text-brand" },
-  improved: { label: "Improved", cls: "border-sky-400/25 bg-sky-400/10 text-sky-300" },
-  fixed: { label: "Fixed", cls: "border-amber-300/25 bg-amber-300/10 text-amber-200" },
+  improved: { label: "Improved", cls: "border-info/25 bg-info/10 text-info" },
+  fixed: { label: "Fixed", cls: "border-warn/25 bg-warn/10 text-warn" },
 };
 
 const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

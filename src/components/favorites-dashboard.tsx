@@ -8,7 +8,7 @@ import { SavedRow } from "./results";
 import { useDomainStream } from "./use-domain-stream";
 import { useFavorites } from "./use-favorites";
 
-export function FavoritesDashboard({ authed, initialFavorites }: { authed: boolean; initialFavorites: FavoriteItem[] }) {
+export function FavoritesDashboard({ authed, initialFavorites, embedded = false }: { authed: boolean; initialFavorites: FavoriteItem[]; embedded?: boolean }) {
   const fav = useFavorites(authed, initialFavorites);
   const stream = useDomainStream();
   const { check } = stream;
@@ -21,9 +21,13 @@ export function FavoritesDashboard({ authed, initialFavorites }: { authed: boole
 
   return (
     <div>
-      <p className="eyebrow">Favorites</p>
-      <h1 className="mt-4 font-display text-[40px] font-bold leading-[1.05] tracking-[-0.05em]">Your shortlist.</h1>
-      <p className="mt-3 text-[13px] text-faint">
+      {!embedded && (
+        <>
+          <p className="eyebrow">Favorites</p>
+          <h1 className="mt-4 font-display text-[40px] font-bold leading-[1.05] tracking-[-0.05em]">Your shortlist.</h1>
+        </>
+      )}
+      <p className={`${embedded ? "" : "mt-3 "}text-[13px] text-faint`}>
         {fav.domains.length} saved · {fav.tlds.length} pinned
         {fav.domains.length > 0 && (
           <>
@@ -40,7 +44,7 @@ export function FavoritesDashboard({ authed, initialFavorites }: { authed: boole
         )}
       </p>
 
-      <section className="mt-12">
+      <section className={embedded ? "mt-6" : "mt-12"}>
         <p className="eyebrow">Saved domains</p>
         <div className="mt-3 overflow-hidden rounded-md border border-line bg-surface">
           {fav.domains.length === 0 ? (

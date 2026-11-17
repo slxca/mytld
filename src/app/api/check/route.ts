@@ -3,6 +3,7 @@ import { isValidDomain } from "@/lib/domain";
 import { checkMany } from "@/lib/lookup";
 import { clientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/ratelimit";
+import { metricsRecorder } from "@/lib/engine-metrics";
 import { trackUsage } from "@/lib/stats";
 
 const Body = z.object({ domains: z.array(z.string().max(253)).min(1).max(800) });
@@ -46,7 +47,19 @@ export async function POST(req: Request) {
       };
       write(": ok\n\n"); // open the stream right away
       try {
-        await checkMany(domains, (r) => write(`data: ${JSON.stringify(r)}\n\n`), { signal: abort.signal });
+        const metrics = metricsRecorder();
+        try {
+          await checkMany(
+            domains,
+            (r) => {
+              metrics.record(r);
+              write(`data: ${JSON.stringify(r)}\n\n`);
+            },
+            { signal: abort.signal },
+          );
+        } finally {
+          metrics.flush();
+        }
         write("event: done\ndata: {}\n\n");
       } finally {
         try {
