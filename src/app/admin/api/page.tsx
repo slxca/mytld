@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth, hasRole } from "@/auth";
 import { Badge, Chart, fmtNum, Kpi, KpiGrid, Ranking } from "@/components/admin/widgets";
-import { getApiStats } from "@/lib/admin-data";
+import { getApiStats, getOAuthStats } from "@/lib/admin-data";
 import { getSettings } from "@/lib/settings";
 
 export const metadata = { title: "API · Admin" };
@@ -21,7 +21,7 @@ export default async function AdminApiPage() {
   if (!hasRole(session?.user?.role, "analyst")) notFound();
 
   const isAdmin = hasRole(session!.user.role, "admin");
-  const [s, settings] = await Promise.all([getApiStats(30), getSettings()]);
+  const [s, oauth, settings] = await Promise.all([getApiStats(30), getOAuthStats(), getSettings()]);
 
   return (
     <div className="space-y-12">
@@ -59,6 +59,19 @@ export default async function AdminApiPage() {
             ["API disabled users", s.apiDisabledUsers],
           ]}
         />
+      </div>
+
+      <div className="grid gap-12 md:grid-cols-3">
+        <Ranking
+          title="Connected apps"
+          rows={[
+            ["active connections", oauth.grants],
+            ["users with apps", oauth.users],
+          ]}
+        />
+        <div className="md:col-span-2">
+          <Ranking title="Most connected apps" rows={oauth.apps} empty="No apps connected via OAuth yet." />
+        </div>
       </div>
 
       <section>

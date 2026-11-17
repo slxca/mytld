@@ -13,14 +13,13 @@ export function GET(): Response {
 
 ## For AI agents
 
-- [MCP server](${base}/mcp): Model Context Protocol server. Remote endpoint ${base}/mcp (Streamable HTTP, Bearer API key) or \`npx -y @mytld/mcp\` (self-hosted, no key).
+- [MCP server](${base}/mcp): Model Context Protocol server. Remote endpoint ${base}/mcp (Streamable HTTP; sign in via OAuth or send a Bearer API key).
 - [API docs](${base}/docs): REST API, GET /api/v1/{filter}?domain=hello&tlds=com,dev with a Bearer key. One token per checked TLD.
 
 ## Reference
 
 - [Supported TLDs](${base}/tlds)
 - [Changelog](${base}/changelog)
-- [MCP server source](https://github.com/my-tld/mytld-mcp)
 - [Lookup engine source](https://github.com/my-tld/mytld-engine)
 `;
 

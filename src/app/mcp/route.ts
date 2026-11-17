@@ -1,8 +1,8 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { createMytldMcpServer } from "@mytld/mcp";
 import { authorize } from "@/lib/api/authenticate";
 import { ApiError } from "@/lib/api/errors";
 import { serviceBackend } from "@/lib/api/mcp-backend";
+import { createMytldMcpServer } from "@/lib/mcp/server";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,19 @@ export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 32 * 1024;
 
-const JSON_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+/**
+ * Browser-based MCP clients (claude.ai, MCP Inspector) call us cross-origin and must
+ * be able to read WWW-Authenticate to start OAuth. No cookies, so "*" is safe.
+ */
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, GET, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID",
+  "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id, MCP-Protocol-Version",
+  "Access-Control-Max-Age": "86400",
+};
+
+const JSON_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS };
 
 export async function POST(req: Request): Promise<Response> {
   /* ── body (bounded, parsed once) ── */
@@ -71,12 +83,20 @@ export async function POST(req: Request): Promise<Response> {
 
   response.headers.set("Cache-Control", "no-store");
 
+  for (const [name, value] of Object.entries(CORS)) {
+    response.headers.set(name, value);
+  }
+
   return response;
 }
 
 /** Stateless: there is no SSE stream to open and no session to delete. */
 export function GET(): Response {
   return rpcError(405, -32000, "Method not allowed. Send JSON-RPC via POST.", { Allow: "POST" });
+}
+
+export function OPTIONS(): Response {
+  return new Response(null, { status: 204, headers: CORS });
 }
 
 export function DELETE(): Response {

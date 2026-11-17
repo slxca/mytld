@@ -1,6 +1,6 @@
 import "server-only";
-import { and, count, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
-import { adminLog, apiKeys, apiRequests, db, favorites, users } from "@/db";
+import { and, count, desc, eq, gt, gte, isNotNull, isNull, sql } from "drizzle-orm";
+import { adminLog, apiKeys, apiRequests, db, favorites, oauthClients, oauthGrants, users } from "@/db";
 
 const DAY_MS = 86_400_000;
 
@@ -210,4 +210,39 @@ export async function getDataInventory() {
     auditEntries: a?.n ?? 0,
     oldestApiRequest: oldest?.at ?? null,
   };
+}
+
+/* ───────── OAuth (connected MCP apps) ───────── */
+
+/** Active connections and the most connected apps. Aggregates only, no per-user data. */
+export async function getOAuthStats() {
+  const active = and(isNull(oauthGrants.revokedAt), gt(oauthGrants.expiresAt, new Date()));
+
+  const [[totals], apps] = await Promise.all([
+    db
+      .select({ grants: count(), users: sql<number>`count(distinct ${oauthGrants.userId})::int` })
+      .from(oauthGrants)
+      .where(active),
+
+    db
+      .select({ name: oauthClients.name, n: count() })
+      .from(oauthGrants)
+      .innerJoin(oauthClients, eq(oauthClients.id, oauthGrants.clientId))
+      .where(active)
+      .groupBy(oauthClients.name)
+      .orderBy(desc(count()))
+      .limit(8),
+  ]);
+
+  return { grants: totals?.grants ?? 0, users: totals?.users ?? 0, apps: apps.map((a) => [a.name, a.n] as [string, number]) };
+}
+
+/** A user's connected apps (admin detail view). */
+export async function getUserGrants(userId: string) {
+  return db
+    .select({ id: oauthGrants.id, name: oauthClients.name, createdAt: oauthGrants.createdAt, lastUsedAt: oauthGrants.lastUsedAt })
+    .from(oauthGrants)
+    .innerJoin(oauthClients, eq(oauthClients.id, oauthGrants.clientId))
+    .where(and(eq(oauthGrants.userId, userId), isNull(oauthGrants.revokedAt), gt(oauthGrants.expiresAt, new Date())))
+    .orderBy(desc(oauthGrants.createdAt));
 }

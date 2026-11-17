@@ -155,6 +155,8 @@ export const apiRequests = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     keyId: text("key_id").references(() => apiKeys.id, { onDelete: "set null" }),
+    /** Set instead of keyId when the request used an OAuth token (MCP only). */
+    grantId: text("grant_id").references(() => oauthGrants.id, { onDelete: "set null" }),
     /** "api" or "mcp". */
     source: text("source").default("api").notNull(),
     filter: text("filter").notNull(),
@@ -174,3 +176,81 @@ export const appSettings = pgTable("app_setting", {
   updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
   updatedBy: text("updated_by").references(() => users.id, { onDelete: "set null" }),
 });
+
+/* ───────────── OAuth (MCP only) ───────────── */
+
+/**
+ * OAuth clients: registered via Dynamic Client Registration ("dcr"), or a cached
+ * Client ID Metadata Document ("cimd", the id is then the document's HTTPS URL).
+ * All clients are public (PKCE, no secret).
+ */
+export const oauthClients = pgTable("oauth_client", {
+  id: text("id").primaryKey(),
+  kind: text("kind").$type<"dcr" | "cimd">().notNull(),
+  name: text("name").notNull(),
+  uri: text("uri"),
+  logoUri: text("logo_uri"),
+  redirectUris: jsonb("redirect_uris").$type<string[]>().notNull(),
+  /** When a CIMD document was last fetched; refetched after 24 h. */
+  fetchedAt: timestamp("fetched_at", { mode: "date" }),
+  createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  lastUsedAt: timestamp("last_used_at", { mode: "date" }),
+});
+
+/** A user's consent for one client ("connected app"). Revoking it kills all its tokens. */
+export const oauthGrants = pgTable(
+  "oauth_grant",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClients.id, { onDelete: "cascade" }),
+    scope: text("scope").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    lastUsedAt: timestamp("last_used_at", { mode: "date" }),
+    /** Refresh chains end here at the latest, however often they rotate. */
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+    revokedAt: timestamp("revoked_at", { mode: "date" }),
+  },
+  (t) => [index("oauth_grant_user_idx").on(t.userId), uniqueIndex("oauth_grant_user_client_uq").on(t.userId, t.clientId)],
+);
+
+/**
+ * Authorization codes. Single use: consumed with DELETE … RETURNING, so two
+ * concurrent token requests can never both succeed. Only the hash is stored.
+ */
+export const oauthCodes = pgTable("oauth_code", {
+  hash: text("hash").primaryKey(),
+  grantId: text("grant_id")
+    .notNull()
+    .references(() => oauthGrants.id, { onDelete: "cascade" }),
+  redirectUri: text("redirect_uri").notNull(),
+  codeChallenge: text("code_challenge").notNull(),
+  resource: text("resource").notNull(),
+  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+});
+
+/** Access and refresh tokens. Only the SHA-256 hash is stored. */
+export const oauthTokens = pgTable(
+  "oauth_token",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    grantId: text("grant_id")
+      .notNull()
+      .references(() => oauthGrants.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<"access" | "refresh">().notNull(),
+    hash: text("hash").notNull(),
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+    /** Refresh tokens: set once used. Using it again means it leaked → revoke the grant. */
+    usedAt: timestamp("used_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("oauth_token_hash_uq").on(t.hash), index("oauth_token_grant_idx").on(t.grantId)],
+);

@@ -40,8 +40,6 @@ const nextConfig: NextConfig = {
   },
   // Self-contained server bundle for the Docker image (Coolify / Hetzner).
   output: "standalone",
-  // Loaded by Node at runtime instead of bundled (reads its own package.json for the version).
-  serverExternalPackages: ["@mytld/mcp"],
   poweredByHeader: false,
   // /mcp serves two audiences: browsers get the landing page, MCP clients the endpoint.
   async rewrites() {

@@ -58,12 +58,18 @@ export default async function PrivacyPage() {
         </li>
         <li>
           <strong>Request log:</strong> for every API request we store the time, the path filter, the name checked, the number of endings, the tokens used, the
-          status code and the key used. This powers your usage dashboard, the token accounting and abuse prevention. The log is deleted automatically after{" "}
+          status code and the key or connected app used. This powers your usage dashboard, the token accounting and abuse prevention. The log is deleted automatically after{" "}
           {apiLogRetentionDays} days.
         </li>
         <li>
           <strong>Account settings for the API:</strong> your token balance, whether API access is enabled and, if set, an individual rate limit. Kept as long as
           your account exists.
+        </li>
+        <li>
+          <strong>Connected apps (MCP):</strong> when you sign in to an AI tool such as Claude Code with your my.tld account, we store the app&apos;s name and
+          redirect addresses as it registered them, your consent (when you connected it, when it was last used) and one-way hashes of its access and refresh
+          tokens (never the tokens themselves). The app gets no access to your email, favorites or settings. You can disconnect apps at any time in your
+          dashboard; expired tokens are deleted automatically.
         </li>
         <li>Rate limiting uses short-lived counters per account that expire after one minute.</li>
         <li>Legal basis: Art. 6(1)(b) GDPR (providing the API you asked for) and Art. 6(1)(f) GDPR (preventing abuse).</li>
@@ -130,7 +136,8 @@ export default async function PrivacyPage() {
 
       <h2>Storage periods</h2>
       <ul>
-        <li>Account, favorites and API keys: until you delete them or your account.</li>
+        <li>Account, favorites, API keys and connected apps: until you delete them or your account.</li>
+        <li>App access tokens: 1 hour; refresh tokens: 30 days, at most 180 days per connection.</li>
         <li>API request log: {apiLogRetentionDays} days.</li>
         <li>Admin audit log: {auditLogRetentionDays} days.</li>
         <li>Anonymous daily usage counters: 40 days.</li>

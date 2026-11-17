@@ -2,8 +2,9 @@
 
 import { and, count, eq } from "drizzle-orm";
 import { auth } from "@/auth";
-import { apiKeys, db } from "@/db";
+import { apiKeys, db, oauthGrants } from "@/db";
 import { generateKey, MAX_KEYS_PER_USER } from "@/lib/api-keys";
+import { revokeGrant } from "@/lib/oauth/tokens";
 import { rateLimit } from "@/lib/ratelimit";
 
 export type CreateKeyResult = { ok: true; key: string } | { ok: false; error: string };
@@ -47,6 +48,30 @@ export async function revokeApiKey(id: string): Promise<{ ok: boolean }> {
 
   // Scoped to the owner, so nobody can revoke someone else's key.
   await db.delete(apiKeys).where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId)));
+
+  return { ok: true };
+}
+
+/** Disconnects an app connected via OAuth: its tokens stop working immediately. */
+export async function disconnectApp(grantId: string): Promise<{ ok: boolean }> {
+  const userId = await currentUserId();
+
+  if (!userId || typeof grantId !== "string") {
+    return { ok: false };
+  }
+
+  // Scoped to the owner, so nobody can disconnect someone else's app.
+  const [grant] = await db
+    .select({ id: oauthGrants.id })
+    .from(oauthGrants)
+    .where(and(eq(oauthGrants.id, grantId), eq(oauthGrants.userId, userId)))
+    .limit(1);
+
+  if (!grant) {
+    return { ok: false };
+  }
+
+  await revokeGrant(grant.id);
 
   return { ok: true };
 }

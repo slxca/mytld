@@ -20,14 +20,28 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
+    version: "1.5.0",
+    date: "2026-11-17",
+    title: "Sign in with my.tld for AI tools",
+    stage: "Release",
+    summary: "Connect Claude Code, Claude.ai, Cursor or VS Code to my.tld by signing in in your browser. No API key to copy.",
+    changes: [
+      ["new", "OAuth sign-in for the MCP server at mytld.dev/mcp, with a consent page that shows exactly what an app may do."],
+      ["new", "Connected apps in the dashboard: see which AI tools have access, how many tokens they used, and disconnect them any time."],
+      ["new", "Custom connectors in Claude.ai and ChatGPT: paste mytld.dev/mcp and sign in."],
+      ["improved", "Clients that don't sign in now get the discovery details they need, which fixes the \"no OAuth found\" error in Claude Code."],
+      ["improved", "The data export and privacy policy cover connected apps."],
+    ],
+    link: ["Set up the MCP server", "/mcp"],
+  },
+  {
     version: "1.4.0",
     date: "2026-11-17",
     title: "MCP server",
     stage: "Release",
-    summary: "AI assistants can now check domains with my.tld: hosted at mytld.dev/mcp with your API key, or self-hosted for free with the open-source @mytld/mcp package.",
+    summary: "AI assistants can now check domains with my.tld: at mytld.dev/mcp, using the same tokens as the API.",
     changes: [
       ["new", "Remote MCP endpoint at mytld.dev/mcp (Streamable HTTP) for Claude, Cursor, VS Code, Windsurf and any MCP client."],
-      ["new", "npm package @mytld/mcp: runs locally without an account, or uses your API key for hosted lookups."],
       ["new", "Tools to check a name across endings, check one domain, suggest available names and list supported endings."],
       ["improved", "MCP calls use the same tokens and limits as the API, and the dashboard shows where each request came from."],
     ],

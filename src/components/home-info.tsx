@@ -10,7 +10,7 @@ const STEPS = [
 const PERKS = [
   ["Favorites everywhere", "Save names and endings once, see them first in every search, on every device."],
   ["Public API", "Free tokens to check availability from your own scripts and apps."],
-  ["MCP for AI tools", "Let Claude, Cursor and other AI assistants check domains for you. Hosted or self-hosted."],
+  ["MCP for AI tools", "Let Claude, Cursor and other AI assistants check domains for you."],
   ["Live dashboard", "Your favorites, API keys and usage in one place, updated as you go."],
   ["Your data, your call", "Export everything as JSON or delete your account in one click."],
 ] as const;

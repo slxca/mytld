@@ -16,7 +16,8 @@ export type ApiErrorCode =
   | "invalid_domain"
   | "invalid_tld"
   | "too_many_tlds"
-  | "insufficient_tokens";
+  | "insufficient_tokens"
+  | "insufficient_scope";
 
 export interface ApiErrorInit {
   status: number;

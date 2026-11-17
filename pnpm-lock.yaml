@@ -175,9 +175,6 @@ importers:
       '@mytld/engine':
         specifier: ^1.0.1
         version: 1.0.1
-      '@mytld/mcp':
-        specifier: ^1.0.0
-        version: 1.0.0(supports-color@7.2.0)
       '@tanstack/react-virtual':
         specifier: ^3.14.26
         version: 3.14.26(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1049,11 +1046,6 @@ packages:
   '@mytld/engine@1.0.1':
     resolution: {integrity: sha512-9i6SFpccdvFn5NsEgLzunbnFTJ6bMejlwCTKTtqLLKwtty0X8+Sfo9vGUM0A/mBpp3c0sKVj7ttMKulO3CVcfw==}
     engines: {node: '>=20.3'}
-
-  '@mytld/mcp@1.0.0':
-    resolution: {integrity: sha512-HEDkKAM052Z/tKmXZ/3LQd8puLHnzn8O8mTirorC9NEismcc8Ba31sqd7hsp8SRAlqVyYOK+UgFOVMTACoXRxw==}
-    engines: {node: '>=20.3'}
-    hasBin: true
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -3691,15 +3683,6 @@ snapshots:
       - supports-color
 
   '@mytld/engine@1.0.1': {}
-
-  '@mytld/mcp@1.0.0(supports-color@7.2.0)':
-    dependencies:
-      '@modelcontextprotocol/sdk': 1.32.2(supports-color@7.2.0)(zod@4.6.7)
-      '@mytld/engine': 1.0.1
-      zod: 4.6.7
-    transitivePeerDependencies:
-      - '@cfworker/json-schema'
-      - supports-color
 
   '@next/env@16.4.6': {}
 

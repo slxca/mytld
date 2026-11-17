@@ -129,6 +129,15 @@ export default async function DocsPage() {
           . Send it with every request. Keys are shown once; we only store a hash. Keep them on your server, never in browser code.
         </p>
         <Code>{"Authorization: Bearer mytld_…"}</Code>
+        <p className="mt-4 text-sm leading-6 text-muted">
+          <span className="text-fg">OAuth (MCP only).</span> AI tools connecting to the{" "}
+          <Link href="/mcp" className={linkCls}>
+            MCP server
+          </Link>{" "}
+          can let users sign in instead of pasting a key: OAuth 2.1 with PKCE (S256), Client ID Metadata Documents or dynamic client registration, and tokens
+          bound to <code className="font-mono text-fg">{BASE}/mcp</code>. Those tokens don&apos;t work on this REST API. Discovery starts at:
+        </p>
+        <Code>{`${BASE}/.well-known/oauth-protected-resource/mcp\n${BASE}/.well-known/oauth-authorization-server`}</Code>
       </Section>
 
       <Section id="tokens" title="Tokens">

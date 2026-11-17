@@ -65,12 +65,18 @@ export default async function DatenschutzPage() {
         </li>
         <li>
           <strong>Anfrageprotokoll:</strong> Zu jeder API-Anfrage speichern wir Zeitpunkt, Pfad-Filter, geprüften Namen, Anzahl der Endungen, verbrauchte Tokens,
-          Statuscode und den verwendeten Key. Das dient deinem Nutzungs-Dashboard, der Token-Abrechnung und dem Schutz vor Missbrauch. Das Protokoll wird nach{" "}
+          Statuscode und den verwendeten Key bzw. die verbundene App. Das dient deinem Nutzungs-Dashboard, der Token-Abrechnung und dem Schutz vor Missbrauch. Das Protokoll wird nach{" "}
           {apiLogRetentionDays} Tagen automatisch gelöscht.
         </li>
         <li>
           <strong>API-Einstellungen deines Kontos:</strong> Token-Guthaben, ob der API-Zugriff aktiviert ist und gegebenenfalls ein individuelles Rate-Limit. Diese
           Angaben bleiben gespeichert, solange dein Konto besteht.
+        </li>
+        <li>
+          <strong>Verbundene Apps (MCP):</strong> Wenn du dich in einem KI-Tool wie Claude Code mit deinem my.tld-Konto anmeldest, speichern wir den Namen und die
+          Weiterleitungsadressen der App, wie sie sie registriert hat, deine Zustimmung (wann verbunden, wann zuletzt genutzt) sowie Einweg-Hashes ihrer Zugriffs-
+          und Refresh-Tokens (nie die Tokens selbst). Die App erhält keinen Zugriff auf deine E-Mail-Adresse, Favoriten oder Einstellungen. Du kannst Apps jederzeit
+          in deinem Dashboard trennen; abgelaufene Tokens werden automatisch gelöscht.
         </li>
         <li>Für das Rate-Limit nutzen wir kurzlebige Zähler pro Konto, die nach einer Minute verfallen.</li>
         <li>Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der API) und Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch).</li>
@@ -136,7 +142,8 @@ export default async function DatenschutzPage() {
 
       <h2>Speicherdauer</h2>
       <ul>
-        <li>Konto, Favoriten und API-Keys: bis du sie oder dein Konto löschst.</li>
+        <li>Konto, Favoriten, API-Keys und verbundene Apps: bis du sie oder dein Konto löschst.</li>
+        <li>Zugriffs-Tokens von Apps: 1 Stunde; Refresh-Tokens: 30 Tage, höchstens 180 Tage pro Verbindung.</li>
         <li>API-Anfrageprotokoll: {apiLogRetentionDays} Tage.</li>
         <li>Admin-Audit-Protokoll: {auditLogRetentionDays} Tage.</li>
         <li>Anonyme tägliche Nutzungszähler: 40 Tage.</li>

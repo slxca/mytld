@@ -1,5 +1,5 @@
 import "server-only";
-import { BackendError, type CheckBackend } from "@mytld/mcp";
+import { BackendError, type CheckBackend } from "@/lib/mcp/backend";
 import type { ApiCaller } from "./authenticate";
 import { runCheck } from "./check-service";
 import { ApiError } from "./errors";
@@ -10,8 +10,6 @@ import { ApiError } from "./errors";
  */
 export function serviceBackend(caller: ApiCaller): CheckBackend {
   return {
-    mode: "hosted",
-
     async check({ name, tlds, filter, signal }) {
       try {
         const res = await runCheck(caller, { domain: name, tlds: tlds.join(",") }, filter, signal);

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth, hasRole } from "@/auth";
+import { RevokeAppButton } from "@/components/admin/revoke-app-button";
 import { RevokeKeyButton } from "@/components/admin/revoke-key-button";
 import { UserActions } from "@/components/admin/user-actions";
 import { Badge, Chart, fmtNum, Kpi, KpiGrid, Ranking } from "@/components/admin/widgets";
-import { getUserDetail } from "@/lib/admin-data";
+import { getUserDetail, getUserGrants } from "@/lib/admin-data";
 import { getSettings } from "@/lib/settings";
 
 export const metadata = { title: "User · Admin" };
@@ -18,7 +19,7 @@ export default async function AdminUserPage({ params }: PageProps<"/admin/users/
   if (!hasRole(session?.user?.role, "admin")) notFound();
 
   const { id } = await params;
-  const [detail, settings] = await Promise.all([getUserDetail(id), getSettings()]);
+  const [detail, apps, settings] = await Promise.all([getUserDetail(id), getUserGrants(id), getSettings()]);
   if (!detail) notFound();
 
   const { user } = detail;
@@ -108,6 +109,27 @@ export default async function AdminUserPage({ params }: PageProps<"/admin/users/
                   </p>
                 </div>
                 <RevokeKeyButton userId={user.id} keyId={k.id} name={k.name} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <p className="eyebrow">Connected apps</p>
+        {apps.length === 0 ? (
+          <p className="mt-3 text-sm text-faint">No apps connected via OAuth.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line rounded-md border border-line bg-surface">
+            {apps.map((a) => (
+              <li key={a.id} className="flex items-center justify-between gap-4 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm text-fg">{a.name}</p>
+                  <p className="truncate font-mono text-xs text-faint">
+                    connected {fmtDate(a.createdAt)} · {a.lastUsedAt ? `last used ${fmtDateTime(a.lastUsedAt)}` : "never used"}
+                  </p>
+                </div>
+                <RevokeAppButton userId={user.id} grantId={a.id} name={a.name} />
               </li>
             ))}
           </ul>

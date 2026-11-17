@@ -17,7 +17,18 @@ export function generateKey() {
   return { key, hash: hashKey(key), prefix: key.slice(0, KEY_PREFIX.length + 6) };
 }
 
-export type KeyOwner = { keyId: string; userId: string; banned: boolean; apiEnabled: boolean; rateLimit: number | null };
+/**
+ * Who is calling the API: an API key owner, or (MCP only) an OAuth grant.
+ * Exactly one of keyId / grantId is set.
+ */
+export type KeyOwner = {
+  keyId: string | null;
+  grantId: string | null;
+  userId: string;
+  banned: boolean;
+  apiEnabled: boolean;
+  rateLimit: number | null;
+};
 
 /** Resolves "Authorization: Bearer mytld_…" to its owner, or null. */
 export async function authenticateKey(header: string | null): Promise<KeyOwner | null> {
@@ -39,7 +50,7 @@ export async function authenticateKey(header: string | null): Promise<KeyOwner |
     return null;
   }
 
-  return { keyId: row.keyId, userId: row.userId, banned: row.bannedAt !== null, apiEnabled: row.apiEnabled, rateLimit: row.rateLimit };
+  return { keyId: row.keyId, grantId: null, userId: row.userId, banned: row.bannedAt !== null, apiEnabled: row.apiEnabled, rateLimit: row.rateLimit };
 }
 
 /**
@@ -66,7 +77,8 @@ export type RequestSource = "api" | "mcp";
 
 export type RequestLog = {
   userId: string;
-  keyId: string;
+  keyId: string | null;
+  grantId: string | null;
   source: RequestSource;
   filter: string;
   name: string | null;
@@ -79,6 +91,6 @@ export type RequestLog = {
 export function logRequest(entry: RequestLog): void {
   void Promise.all([
     db.insert(apiRequests).values(entry),
-    db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, entry.keyId)),
+    entry.keyId ? db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, entry.keyId)) : null,
   ]).catch((err) => console.error("[api] usage log failed", err));
 }

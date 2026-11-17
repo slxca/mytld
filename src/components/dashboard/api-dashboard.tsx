@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { createApiKey, revokeApiKey } from "@/app/dashboard/actions";
+import { createApiKey, disconnectApp, revokeApiKey } from "@/app/dashboard/actions";
 import { useDialog } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import type { UsageSnapshot } from "@/lib/api-usage";
@@ -102,6 +102,8 @@ export function ApiDashboard({ initial }: { initial: UsageSnapshot }) {
 
       <KeysSection keys={usage.keys} onChange={refresh} />
 
+      <AppsSection apps={usage.apps} onChange={refresh} />
+
       {/* ── recent requests ── */}
       <section className="mt-14">
         <p className="eyebrow">Recent requests</p>
@@ -114,7 +116,7 @@ export function ApiDashboard({ initial }: { initial: UsageSnapshot }) {
                 <tr>
                   <th className="px-3 py-2 font-normal">Time</th>
                   <th className="px-2 py-2 font-normal">Request</th>
-                  <th className="px-2 py-2 font-normal">Key</th>
+                  <th className="px-2 py-2 font-normal">Key / app</th>
                   <th className="px-2 py-2 text-right font-normal">Status</th>
                   <th className="px-3 py-2 text-right font-normal">Tokens</th>
                 </tr>
@@ -131,7 +133,7 @@ export function ApiDashboard({ initial }: { initial: UsageSnapshot }) {
                       {r.name ? ` · ${r.name}` : ""}
                       {r.tlds ? ` · ${r.tlds} ${r.tlds === 1 ? "TLD" : "TLDs"}` : ""}
                     </td>
-                    <td className="max-w-[120px] truncate px-2 py-2 text-xs text-faint">{r.key ?? "revoked"}</td>
+                    <td className="max-w-[120px] truncate px-2 py-2 text-xs text-faint">{r.key ?? r.app ?? "revoked"}</td>
                     <td className={`px-2 py-2 text-right font-mono text-xs ${r.status === 200 ? "text-brand" : "text-warn/80"}`}>{r.status}</td>
                     <td className="px-3 py-2 text-right font-mono text-xs text-fg">{r.cost ? `−${nf.format(r.cost)}` : "0"}</td>
                   </tr>
@@ -282,6 +284,77 @@ function KeysSection({ keys, onChange }: { keys: UsageSnapshot["keys"]; onChange
                 className="h-7 shrink-0 rounded border border-line px-2 text-xs text-danger/80 hover:border-danger/40"
               >
                 Revoke
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/* ───────── connected apps (OAuth) ───────── */
+
+function AppsSection({ apps, onChange }: { apps: UsageSnapshot["apps"]; onChange: () => Promise<void> }) {
+  const { dialog, confirm } = useDialog();
+  const [pending, start] = useTransition();
+
+  const disconnect = (id: string, name: string) => {
+    void (async () => {
+      const ok = await confirm({
+        title: `Disconnect ${name}?`,
+        body: "It loses access immediately. You can connect it again any time by signing in from the app.",
+        confirmLabel: "Disconnect",
+        tone: "danger",
+      });
+
+      if (!ok) return;
+
+      start(async () => {
+        const r = await disconnectApp(id).catch(() => ({ ok: false }));
+
+        if (r.ok) toast.success("App disconnected", name);
+        else toast.error("Couldn't disconnect", "Please try again.");
+
+        await onChange();
+      });
+    })();
+  };
+
+  return (
+    <section className="mt-14">
+      {dialog}
+      <p className="eyebrow">Connected apps</p>
+
+      {apps.length === 0 ? (
+        <p className="mt-3 text-sm text-faint">
+          No apps yet. AI tools like Claude Code or Cursor show up here after you sign in from them via the{" "}
+          <Link href="/mcp" className="text-muted underline decoration-line-strong underline-offset-4 hover:text-fg">
+            MCP server
+          </Link>
+          .
+        </p>
+      ) : (
+        <ul className="mt-3 divide-y divide-line rounded-md border border-line bg-surface">
+          {apps.map((a) => (
+            <li key={a.id} className="flex items-center justify-between gap-4 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm text-fg">
+                  {a.name}
+                  {a.publisher && <span className="ml-2 font-mono text-xs text-faint">{a.publisher}</span>}
+                </p>
+                <p className="truncate text-xs text-faint">
+                  connected <LocalTime iso={a.createdAt} /> · {a.lastUsedAt ? <>last used <LocalTime iso={a.lastUsedAt} /></> : "not used yet"} ·{" "}
+                  {nf.format(a.tokens30d)} tokens in 30 days
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => disconnect(a.id, a.name)}
+                className="h-7 shrink-0 rounded border border-line px-2 text-xs text-danger/80 hover:border-danger/40"
+              >
+                Disconnect
               </button>
             </li>
           ))}

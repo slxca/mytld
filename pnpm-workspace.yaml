@@ -4,4 +4,3 @@ allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
   - '@mytld/engine@1.0.0 || 1.0.1'
-  - '@mytld/mcp@1.0.0'

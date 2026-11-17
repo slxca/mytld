@@ -43,6 +43,13 @@
       "when": 1794927671316,
       "tag": "0005_yellow_lady_vermin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794929909114,
+      "tag": "0006_stale_mister_fear",
+      "breakpoints": true
     }
   ]
 }

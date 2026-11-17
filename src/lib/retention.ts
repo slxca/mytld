@@ -1,6 +1,7 @@
 import "server-only";
 import { lt } from "drizzle-orm";
 import { adminLog, apiRequests, db, verificationTokens } from "@/db";
+import { purgeExpired as purgeOAuth } from "@/lib/oauth/tokens";
 import { getSettings } from "@/lib/settings";
 
 export type PurgeResult = { apiRequests: number; auditLog: number; verificationTokens: number };
@@ -9,7 +10,7 @@ const DAY_MS = 86_400_000;
 
 /**
  * Storage limitation (Art. 5(1)(e) GDPR): deletes API request logs and audit entries
- * older than the configured retention, plus expired sign-in links.
+ * older than the configured retention, plus expired sign-in links and OAuth codes/tokens.
  */
 export async function purgeExpired(): Promise<PurgeResult> {
   const settings = await getSettings();
@@ -25,6 +26,7 @@ export async function purgeExpired(): Promise<PurgeResult> {
       .where(lt(adminLog.createdAt, new Date(now - settings.auditLogRetentionDays * DAY_MS)))
       .returning({ id: adminLog.id }),
     db.delete(verificationTokens).where(lt(verificationTokens.expires, new Date(now))).returning({ token: verificationTokens.token }),
+    purgeOAuth(),
   ]);
 
   return { apiRequests: requests.length, auditLog: audit.length, verificationTokens: tokens.length };

@@ -26,7 +26,7 @@ export default async function PrivacyPage() {
       <Card>
         <CardHeader
           title="Export your data"
-          description="Everything we store about you as JSON: profile, sign-in methods, favorites, API keys and API usage (Art. 15 and 20 GDPR)."
+          description="Everything we store about you as JSON: profile, sign-in methods, favorites, API keys, connected apps and API usage (Art. 15 and 20 GDPR)."
         />
         <div className="px-5 py-4">
           <a href="/api/account/export" className={buttonClass("secondary", "md")}>
@@ -48,7 +48,7 @@ export default async function PrivacyPage() {
         <div className="border-b border-danger/20 px-5 py-4">
           <h2 className="text-sm font-semibold text-danger">Delete account</h2>
           <p className="mt-0.5 max-w-[34rem] text-[13px] leading-6 text-muted">
-            Permanently deletes your account, linked sign-in methods, saved favorites, API keys and usage history (Art. 17 GDPR). This can&apos;t be undone.
+            Permanently deletes your account, linked sign-in methods, saved favorites, API keys, connected apps and usage history (Art. 17 GDPR). This can&apos;t be undone.
             Favorites stored only in this browser are not affected.
           </p>
         </div>

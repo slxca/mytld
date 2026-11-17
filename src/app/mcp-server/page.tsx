@@ -13,11 +13,9 @@ import { ALL_TLDS } from "@/lib/tlds";
 
 const BASE = site.url.replace(/\/$/, "");
 const ENDPOINT = `${BASE}/mcp`;
-const REPO = "https://github.com/my-tld/mytld-mcp";
-const NPM = "https://www.npmjs.com/package/@mytld/mcp";
 
 const TITLE = "Domain availability MCP server";
-const DESCRIPTION = `Let Claude, Cursor & any AI agent check domain availability across ${ALL_TLDS.length}+ TLDs. Registry-verified results. Hosted or self-hosted, open source.`;
+const DESCRIPTION = `Let Claude, Cursor & any AI agent check domain availability across ${ALL_TLDS.length}+ TLDs. Registry-verified results. Sign in with my.tld, no setup.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,70 +28,44 @@ export const metadata: Metadata = {
 
 /* ── content ── */
 
-const STDIO_JSON = `{
-  "mcpServers": {
-    "mytld": {
-      "command": "npx",
-      "args": ["-y", "@mytld/mcp"],
-      "env": { "MYTLD_API_KEY": "mytld_…" }
-    }
-  }
-}`;
-
 const TABS: InstallTab[] = [
   {
     id: "claude-code",
     label: "Claude Code",
-    hint: "Remote, through my.tld. Or run it locally without a key: claude mcp add mytld -- npx -y @mytld/mcp",
-    code: `claude mcp add --transport http mytld ${ENDPOINT} \\\n  --header "Authorization: Bearer mytld_…"`,
+    hint: "Then run /mcp in Claude Code and choose Authenticate. Your browser opens, you sign in with my.tld, done. No key to copy.",
+    code: `claude mcp add --transport http mytld ${ENDPOINT}`,
   },
   {
-    id: "claude-desktop",
-    label: "Claude Desktop",
-    hint: "Settings → Developer → Edit config. Leave out env to run lookups on your machine.",
-    code: STDIO_JSON,
+    id: "connectors",
+    label: "Claude.ai, Desktop & ChatGPT",
+    hint: "Settings → Connectors → Add custom connector. Paste the URL and sign in with my.tld when asked.",
+    code: ENDPOINT,
   },
   {
     id: "cursor",
     label: "Cursor",
-    hint: "~/.cursor/mcp.json (global) or .cursor/mcp.json (project).",
+    hint: "~/.cursor/mcp.json (global) or .cursor/mcp.json (project). Cursor asks you to sign in on first use.",
     code: `{
   "mcpServers": {
-    "mytld": {
-      "url": "${ENDPOINT}",
-      "headers": { "Authorization": "Bearer mytld_…" }
-    }
+    "mytld": { "url": "${ENDPOINT}" }
   }
 }`,
   },
   {
     id: "vscode",
     label: "VS Code",
-    hint: ".vscode/mcp.json. VS Code asks for the key once and stores it securely.",
+    hint: ".vscode/mcp.json. VS Code opens the my.tld sign-in when the server starts.",
     code: `{
-  "inputs": [
-    { "id": "mytld-key", "type": "promptString", "description": "my.tld API key", "password": true }
-  ],
   "servers": {
-    "mytld": {
-      "type": "http",
-      "url": "${ENDPOINT}",
-      "headers": { "Authorization": "Bearer \${input:mytld-key}" }
-    }
+    "mytld": { "type": "http", "url": "${ENDPOINT}" }
   }
 }`,
   },
   {
-    id: "windsurf",
-    label: "Windsurf",
-    hint: "~/.codeium/windsurf/mcp_config.json",
-    code: STDIO_JSON,
-  },
-  {
-    id: "other",
-    label: "Any client",
-    hint: "Streamable HTTP, stateless. Send your key as a bearer token.",
-    code: `URL:     ${ENDPOINT}\nHeader:  Authorization: Bearer mytld_…\n\n# or stdio:\nnpx -y @mytld/mcp`,
+    id: "api-key",
+    label: "With an API key",
+    hint: "For scripts, CI and clients without OAuth. Create a key in your dashboard and send it as a bearer token.",
+    code: `claude mcp add --transport http mytld ${ENDPOINT} \\\n  --header "Authorization: Bearer mytld_…"\n\n# any client\nURL:     ${ENDPOINT}\nHeader:  Authorization: Bearer mytld_…`,
   },
 ];
 
@@ -104,21 +76,14 @@ const TOOLS: [string, string, string][] = [
   ["list_tlds", "Every supported ending, optionally filtered.", "free"],
 ];
 
-const MODES: [string, string, string][] = [
-  ["Runs on", "my.tld servers", "your machine"],
-  ["Setup", "API key from your dashboard", "nothing, npx -y @mytld/mcp"],
-  ["Cost", "1 token per checked ending", "free"],
-  ["Speed", "shared cache, warm registry limits", "cold cache, your IP's registry limits"],
-  ["Privacy", "requests logged for your usage stats", "nothing sent to my.tld"],
-];
-
 const FAQ: [string, string][] = [
   ["What is MCP?", "The Model Context Protocol is an open standard that lets AI assistants call external tools. With the my.tld server, your assistant can check real domain availability instead of guessing."],
-  ["Which AI tools are supported?", "Every MCP client: Claude Code, Claude Desktop, Cursor, VS Code with Copilot, Windsurf, Zed and others. Remote clients use the URL, local ones run the npm package."],
-  ["Do I need an API key?", "Only for the hosted server. Without a key, the npm package checks domains on your own machine with the open-source my.tld engine."],
+  ["Which AI tools are supported?", "Every MCP client: Claude Code, Claude Desktop, Cursor, VS Code with Copilot, Windsurf, Zed and others. Add the URL and sign in."],
+  ["Do I need an API key?", "No. Clients that support OAuth (Claude Code, Claude.ai, Cursor, VS Code) let you sign in with your my.tld account in the browser. API keys still work for scripts and older clients."],
+  ["What can a connected app do?", "Only check domains, using tokens from your balance. It never sees your email, favorites or settings. Disconnect it any time under Dashboard → API → Connected apps."],
   ["How much does it cost?", "Nothing. Hosted checks use the same free tokens as the API: one per checked ending. Need more? Write to hello@mytld.dev."],
   ["Can the AI say a domain is free when it isn't?", "my.tld only reports available after the registry confirmed it. Names without a registry answer come back as unverified, and the server tells the model not to treat them as free."],
-  ["Is it open source?", "Yes, MIT licensed. The MCP server and the lookup engine are both on GitHub."],
+  ["Is it open source?", "The lookup engine is: @mytld/engine, MIT licensed, on GitHub."],
 ];
 
 /* ── layout bits (same as /docs) ── */
@@ -145,16 +110,12 @@ function JsonLd() {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       name: "my.tld MCP server",
-      alternateName: "@mytld/mcp",
       description: DESCRIPTION,
       url: ENDPOINT,
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
       softwareHelp: `${BASE}/docs`,
-      downloadUrl: NPM,
-      codeRepository: REPO,
-      license: "https://opensource.org/licenses/MIT",
       publisher: { "@type": "Organization", name: site.name, url: BASE },
     },
     {
@@ -188,25 +149,18 @@ export default function McpPage() {
         Domain checks for your <span className="text-brand">AI tools</span>.
       </h1>
       <p className="mt-4 max-w-[34rem] text-sm leading-6 text-muted">
-        Let Claude, Cursor and any MCP client check {ALL_TLDS.length}+ endings with the same DNS-plus-registry verification as my.tld. Hosted with your API key, or
-        self-hosted for free. Open source.
+        Let Claude, Cursor and any MCP client check {ALL_TLDS.length}+ endings with the same DNS-plus-registry verification as my.tld. Sign in with your my.tld account
+        and ask.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-faint">
         <span className="select-all text-fg">{ENDPOINT}</span>
-        <a href={NPM} className="transition-colors hover:text-brand">
-          npm
-        </a>
-        <a href={REPO} className="transition-colors hover:text-brand">
-          GitHub
-        </a>
       </div>
 
       <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-faint">
         {[
           ["install", "Install"],
           ["tools", "Tools"],
-          ["modes", "Hosted or self-hosted"],
           ["tokens", "Tokens"],
           ["faq", "FAQ"],
         ].map(([id, label]) => (
@@ -218,11 +172,11 @@ export default function McpPage() {
 
       <Section id="install" title="Install">
         <p className="mt-3 text-sm leading-6 text-muted">
-          Hosted: create a key in your{" "}
+          Add the URL and sign in with your my.tld account when your client asks. No key to copy. Prefer a key? Create one in your{" "}
           <Link href="/dashboard/api" className={linkCls}>
             dashboard
-          </Link>{" "}
-          and paste it where it says <code className="font-mono text-fg">mytld_…</code>. Self-hosted: drop the key and lookups run on your machine.
+          </Link>
+          .
         </p>
         <InstallTabs tabs={TABS} />
       </Section>
@@ -242,31 +196,6 @@ export default function McpPage() {
           Results are <span className="text-fg">available</span> (the registry confirmed it), <span className="text-fg">taken</span>, or{" "}
           <span className="text-fg">unverified</span> (no registry answer, may or may not be free). Your assistant is told never to call an unverified name free.
         </p>
-      </Section>
-
-      <Section id="modes" title="Hosted or self-hosted">
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[30rem] text-left text-sm">
-            <thead className="text-faint">
-              <tr className="border-b border-line">
-                <th className="py-3 pr-4 font-normal" />
-                <th className="py-3 pr-4 font-medium text-fg">Hosted</th>
-                <th className="py-3 font-medium text-fg">Self-hosted</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line text-muted">
-              {MODES.map(([label, hosted, local]) => (
-                <tr key={label}>
-                  <th scope="row" className="py-3 pr-4 font-normal text-faint">
-                    {label}
-                  </th>
-                  <td className="py-3 pr-4">{hosted}</td>
-                  <td className="py-3">{local}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </Section>
 
       <Section id="tokens" title="Tokens">

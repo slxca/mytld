@@ -3,7 +3,8 @@
 import { and, count, eq, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { invalidateUserState, requireRole } from "@/auth";
-import { adminLog, apiKeys, db, type UserRole, userRole, users } from "@/db";
+import { adminLog, apiKeys, db, oauthClients, oauthGrants, type UserRole, userRole, users } from "@/db";
+import { revokeAllGrants, revokeGrant } from "@/lib/oauth/tokens";
 import { purgeExpired } from "@/lib/retention";
 import { type Settings, SettingsSchema, saveSettings } from "@/lib/settings";
 import { deleteUserCompletely } from "@/lib/user-data";
@@ -57,6 +58,7 @@ export async function banUser(userId: string, reason: string): Promise<ActionRes
   const r = reason.trim().slice(0, 500) || null;
   await db.update(users).set({ bannedAt: new Date(), banReason: r }).where(eq(users.id, userId));
   invalidateUserState(userId); // active sessions end within seconds
+  await revokeAllGrants(userId); // and connected apps lose access immediately
   await log(actor, "user.ban", t, r ?? undefined);
   revalidateUser(userId);
   return { ok: true };
@@ -132,6 +134,7 @@ export async function setApiAccess(userId: string, enabled: boolean): Promise<Ac
   if (!t) return { ok: false, error: "User not found." };
 
   await db.update(users).set({ apiEnabled: Boolean(enabled) }).where(eq(users.id, userId));
+  if (!enabled) await revokeAllGrants(userId);
   await log(actor, enabled ? "api.enable" : "api.disable", t);
   revalidateUser(userId);
   return { ok: true };
@@ -149,6 +152,27 @@ export async function setRateLimit(userId: string, perMinute: number | null): Pr
 
   await db.update(users).set({ apiRateLimit: perMinute }).where(eq(users.id, userId));
   await log(actor, "api.ratelimit", t, perMinute === null ? "default" : `${perMinute}/min`);
+  revalidateUser(userId);
+  return { ok: true };
+}
+
+/** Disconnects one of a user's OAuth apps (e.g. a compromised client). */
+export async function revokeUserApp(userId: string, grantId: string): Promise<ActionResult> {
+  const actor = await requireRole("admin");
+  const t = await target(userId);
+  if (!t) return { ok: false, error: "User not found." };
+
+  const [grant] = await db
+    .select({ id: oauthGrants.id, name: oauthClients.name })
+    .from(oauthGrants)
+    .innerJoin(oauthClients, eq(oauthClients.id, oauthGrants.clientId))
+    .where(and(eq(oauthGrants.id, grantId), eq(oauthGrants.userId, userId)))
+    .limit(1);
+
+  if (!grant) return { ok: false, error: "App not found." };
+
+  await revokeGrant(grant.id);
+  await log(actor, "oauth.app.revoke", t, grant.name);
   revalidateUser(userId);
   return { ok: true };
 }
