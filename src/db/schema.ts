@@ -155,6 +155,8 @@ export const apiRequests = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     keyId: text("key_id").references(() => apiKeys.id, { onDelete: "set null" }),
+    /** "api" or "mcp". */
+    source: text("source").default("api").notNull(),
     filter: text("filter").notNull(),
     name: text("name"),
     tlds: integer("tlds").default(0).notNull(),

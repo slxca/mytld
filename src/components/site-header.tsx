@@ -22,6 +22,9 @@ export async function SiteHeader() {
           <Link href="/docs" className="hidden text-muted sm:inline transition-colors hover:text-fg">
             Docs
           </Link>
+          <Link href="/mcp" className="hidden text-muted sm:inline transition-colors hover:text-fg">
+            MCP
+          </Link>
           <ThemeToggle />
           {user ? (
             <UserMenu user={{ name: user.name ?? null, email: user.email ?? null, image: user.image ?? null }} staff={hasRole(user.role, "analyst")} />

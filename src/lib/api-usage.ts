@@ -10,7 +10,7 @@ export type UsageSnapshot = {
   requests30d: number;
   usedToday: number;
   daily: { day: string; tokens: number; requests: number }[];
-  recent: { id: string; at: string; filter: string; name: string | null; tlds: number; cost: number; status: number; key: string | null }[];
+  recent: { id: string; at: string; source: string; filter: string; name: string | null; tlds: number; cost: number; status: number; key: string | null }[];
   keys: { id: string; name: string; prefix: string; createdAt: string; lastUsedAt: string | null }[];
 };
 
@@ -53,6 +53,7 @@ export async function getUsage(userId: string): Promise<UsageSnapshot> {
       .select({
         id: apiRequests.id,
         at: apiRequests.createdAt,
+        source: apiRequests.source,
         filter: apiRequests.filter,
         name: apiRequests.name,
         tlds: apiRequests.tlds,

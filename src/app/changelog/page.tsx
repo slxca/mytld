@@ -20,6 +20,20 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
+    version: "1.4.0",
+    date: "2026-11-17",
+    title: "MCP server",
+    stage: "Release",
+    summary: "AI assistants can now check domains with my.tld: hosted at mytld.dev/mcp with your API key, or self-hosted for free with the open-source @mytld/mcp package.",
+    changes: [
+      ["new", "Remote MCP endpoint at mytld.dev/mcp (Streamable HTTP) for Claude, Cursor, VS Code, Windsurf and any MCP client."],
+      ["new", "npm package @mytld/mcp: runs locally without an account, or uses your API key for hosted lookups."],
+      ["new", "Tools to check a name across endings, check one domain, suggest available names and list supported endings."],
+      ["improved", "MCP calls use the same tokens and limits as the API, and the dashboard shows where each request came from."],
+    ],
+    link: ["Set up the MCP server", "/mcp"],
+  },
+  {
     version: "1.3.0",
     date: "2026-11-17",
     title: "Redesign",

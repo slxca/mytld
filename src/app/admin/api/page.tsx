@@ -39,7 +39,7 @@ export default async function AdminApiPage() {
 
       <KpiGrid>
         <Kpi label="Tokens today" value={s.tokensToday} sub={`${fmtNum(s.tokens7)} in 7 days`} accent />
-        <Kpi label="Tokens · 30d" value={s.tokens} sub={`${fmtNum(s.requests)} requests`} />
+        <Kpi label="Tokens · 30d" value={s.tokens} sub={`${fmtNum(s.requests)} requests · ${fmtNum(s.mcpRequests)} via MCP (${fmtNum(s.mcpTokens)} tokens)`} />
         <Kpi label="Active API users" value={s.activeUsers} sub={`${fmtNum(s.keys)} ${s.keys === 1 ? "key" : "keys"} · ${fmtNum(s.keyOwners)} ${s.keyOwners === 1 ? "owner" : "owners"}`} />
         <Kpi label="Success rate" value={`${s.successRate.toFixed(1)}%`} sub={`Ø ${s.avgTlds.toFixed(1)} TLDs per request`} />
       </KpiGrid>

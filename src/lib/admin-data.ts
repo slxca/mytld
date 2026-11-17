@@ -43,6 +43,8 @@ export async function getApiStats(days = 30) {
         activeUsers: sql<number>`count(distinct ${apiRequests.userId})::int`,
         tlds: sql<number>`coalesce(sum(${apiRequests.tlds}) filter (where ${apiRequests.status} = 200), 0)::int`,
         ok: sql<number>`count(*) filter (where ${apiRequests.status} = 200)::int`,
+        mcpRequests: sql<number>`count(*) filter (where ${apiRequests.source} = 'mcp')::int`,
+        mcpTokens: sql<number>`coalesce(sum(${apiRequests.cost}) filter (where ${apiRequests.source} = 'mcp'), 0)::int`,
       })
       .from(apiRequests)
       .where(gte(apiRequests.createdAt, since)),
@@ -87,6 +89,8 @@ export async function getApiStats(days = 30) {
     tokensToday: totals?.tokensToday ?? 0,
     tokens7: totals?.tokens7 ?? 0,
     requests: totals?.requests ?? 0,
+    mcpRequests: totals?.mcpRequests ?? 0,
+    mcpTokens: totals?.mcpTokens ?? 0,
     successRate: totals?.requests ? (totals.ok / totals.requests) * 100 : 100,
     avgTlds: totals?.ok ? totals.tlds / totals.ok : 0,
     activeUsers: totals?.activeUsers ?? 0,

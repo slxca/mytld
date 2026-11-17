@@ -61,9 +61,13 @@ export async function getCredits(userId: string): Promise<number> {
   return row?.credits ?? 0;
 }
 
+/** Which interface a request came through. */
+export type RequestSource = "api" | "mcp";
+
 export type RequestLog = {
   userId: string;
   keyId: string;
+  source: RequestSource;
   filter: string;
   name: string | null;
   tlds: number;

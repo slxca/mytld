@@ -10,6 +10,7 @@ const STEPS = [
 const PERKS = [
   ["Favorites everywhere", "Save names and endings once, see them first in every search, on every device."],
   ["Public API", "Free tokens to check availability from your own scripts and apps."],
+  ["MCP for AI tools", "Let Claude, Cursor and other AI assistants check domains for you. Hosted or self-hosted."],
   ["Live dashboard", "Your favorites, API keys and usage in one place, updated as you go."],
   ["Your data, your call", "Export everything as JSON or delete your account in one click."],
 ] as const;
@@ -17,6 +18,7 @@ const PERKS = [
 const FAQ = [
   ["Is my.tld free?", "Yes, completely. There's no paid plan, no ads and no affiliate links. It's a tool, not a funnel."],
   ["Is there an API?", "Yes. Sign in, create a key in your dashboard and get free tokens: one per checked ending. Need more? Write to hello@mytld.dev."],
+  ["Can my AI assistant use it?", "Yes. Add the my.tld MCP server to Claude, Cursor, VS Code or any MCP client. See mytld.dev/mcp."],
   ["Can I buy domains here?", "No. my.tld only tells you what's free. Register it with whichever registrar you trust."],
   [
     "What does “Unverified” mean?",

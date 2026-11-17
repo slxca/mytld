@@ -126,7 +126,8 @@ export function ApiDashboard({ initial }: { initial: UsageSnapshot }) {
                       <LocalTime iso={r.at} />
                     </td>
                     <td className="max-w-[220px] truncate px-2 py-2 font-mono text-xs text-muted">
-                      /{r.filter}
+                      {r.source === "mcp" && <span className="mr-1.5 rounded bg-raised px-1 py-px text-[10px] text-brand">MCP</span>}
+                      {r.source === "mcp" ? r.filter : `/${r.filter}`}
                       {r.name ? ` · ${r.name}` : ""}
                       {r.tlds ? ` · ${r.tlds} ${r.tlds === 1 ? "TLD" : "TLDs"}` : ""}
                     </td>
@@ -145,6 +146,10 @@ export function ApiDashboard({ initial }: { initial: UsageSnapshot }) {
         Endpoints, parameters and error codes are in the{" "}
         <Link href="/docs" className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">
           API docs
+        </Link>
+        . Using Claude, Cursor or another AI tool? The same keys work with the{" "}
+        <Link href="/mcp" className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">
+          MCP server
         </Link>
         .
       </p>

@@ -30,13 +30,27 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Bulk search moved into the main search box.
   async redirects() {
-    return [{ source: "/bulk", destination: "/?mode=bulk", permanent: true }];
+    return [
+      // Bulk search moved into the main search box.
+      { source: "/bulk", destination: "/?mode=bulk", permanent: true },
+      // The landing page's internal path; its public URL is /mcp (see rewrites).
+      { source: "/mcp-server", destination: "/mcp", permanent: true },
+    ];
   },
   // Self-contained server bundle for the Docker image (Coolify / Hetzner).
   output: "standalone",
+  // Loaded by Node at runtime instead of bundled (reads its own package.json for the version).
+  serverExternalPackages: ["@mytld/mcp"],
   poweredByHeader: false,
+  // /mcp serves two audiences: browsers get the landing page, MCP clients the endpoint.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/mcp", has: [{ type: "header", key: "accept", value: "(?=.*text/html).*" }], destination: "/mcp-server" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
