@@ -42,7 +42,7 @@ export function magicLinkEmail({ url, host, email }: { url: string; host: string
     <tr><td align="center" style="padding:40px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
         <tr><td style="padding:0 4px 20px;font-family:${FONT};font-size:17px;font-weight:700;letter-spacing:-0.5px;" class="fg">
-          <span class="fg" style="color:#0b0b0c;">my</span><span style="color:#10b981;">.</span><span class="fg" style="color:#0b0b0c;">tld</span>
+          <img src="https://mytld.dev/apple-icon.png" width="22" height="22" alt="" style="display:inline-block;vertical-align:-5px;margin-right:8px;border-radius:5px;border:0;"><span class="fg" style="color:#0b0b0c;">my</span><span style="color:#10b981;">.</span><span class="fg" style="color:#0b0b0c;">tld</span>
         </td></tr>
         <tr><td class="card" style="background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;padding:36px 32px;">
           <p class="faint" style="margin:0 0 14px;font-family:${MONO};font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:#71717a;">Sign in</p>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LogoMark } from "./logo-mark";
 
 /** Event the home Search listens to, so the logo resets an active search without a reload. */
 export const HOME_EVENT = "mytld:home";
@@ -18,9 +19,12 @@ export function Logo() {
         window.dispatchEvent(new Event(HOME_EVENT));
         window.scrollTo({ top: 0 });
       }}
-      className="font-display text-[17px] font-bold tracking-[-0.04em] text-fg"
+      className="inline-flex items-center gap-2 font-display text-[17px] font-bold tracking-[-0.04em] text-fg"
     >
-      my<span className="text-brand">.</span>tld
+      <LogoMark size={22} />
+      <span>
+        my<span className="text-brand">.</span>tld
+      </span>
     </Link>
   );
 }
