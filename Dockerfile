@@ -27,6 +27,11 @@ FROM build-base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# Analytics is optional; the ID is baked in at build time (pages are prerendered).
+ARG NEXT_PUBLIC_ANALYTICS_ID
+ARG NEXT_PUBLIC_ANALYTICS_URL
+ENV NEXT_PUBLIC_ANALYTICS_ID=$NEXT_PUBLIC_ANALYTICS_ID
+ENV NEXT_PUBLIC_ANALYTICS_URL=$NEXT_PUBLIC_ANALYTICS_URL
 ENV NODE_ENV=production
 RUN pnpm build
 

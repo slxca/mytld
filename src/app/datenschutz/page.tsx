@@ -21,7 +21,7 @@ export default function DatenschutzPage() {
       <p>
         Mit dieser Datenschutzerklärung informieren wir dich gemäß Art. 13 DSGVO über Art, Umfang und Zweck der Verarbeitung personenbezogener Daten beim Besuch
         von {site.name} ({site.url}). {site.name} ist darauf ausgelegt, so wenig Daten wie möglich zu erheben: Es gibt kein Benutzerkonto, keine Werbung, keine
-        Analyse- oder Tracking-Tools, keine Social-Media-Plugins und keine extern eingebundenen Schriften. Die Übertragung erfolgt verschlüsselt über HTTPS (TLS).
+        Tracking-Tools von Drittanbietern, keine Social-Media-Plugins und keine extern eingebundenen Schriften. Die Übertragung erfolgt verschlüsselt über HTTPS (TLS).
       </p>
 
       <h2>2. Verantwortlicher (Art. 4 Nr. 7 DSGVO)</h2>
@@ -126,14 +126,28 @@ export default function DatenschutzPage() {
         (berechtigtes Interesse an Verfügbarkeit und Schutz des Dienstes und der abgefragten Registries).
       </p>
 
-      <h2>7. Cookies und lokale Speicherung</h2>
+      <h2>7. Reichweitenmessung (cookielos, selbst gehostet)</h2>
+      <p>
+        Zur statistischen Auswertung der Seitenaufrufe nutzen wir eine selbst gehostete, cookielose Webanalyse unter <code>analytics.slxca.com</code> auf unserer
+        eigenen Server-Infrastruktur in Deutschland. Es werden keine Cookies gesetzt, nichts im LocalStorage oder SessionStorage deines Geräts gespeichert,
+        kein geräteübergreifendes Tracking durchgeführt und keine Daten an Dritte weitergegeben. Erfasst werden nur aggregierte Nutzungsdaten wie aufgerufene Seite,
+        Referrer, grober Browser-, Geräte- und Standorttyp sowie Zeitstempel; deine IP-Adresse wird nicht dauerhaft gespeichert. Die eingegebenen Suchbegriffe
+        werden nicht an die Analyse übermittelt.
+      </p>
+      <p>
+        Da kein einwilligungsbedürftiger Zugriff auf Informationen in deiner Endeinrichtung nach § 25 Abs. 1 TDDDG erfolgt, ist kein Cookie-Banner erforderlich.
+        Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datenschutzfreundlichen Reichweitenmessung und Verbesserung des
+        Angebots). Du kannst der Verarbeitung jederzeit nach Art. 21 DSGVO widersprechen, siehe Abschnitt 12.
+      </p>
+
+      <h2>8. Cookies und lokale Speicherung</h2>
       <p>
         {site.name} selbst setzt keine Cookies und speichert nichts im LocalStorage oder SessionStorage deines Browsers. Es gibt keine Tracking- oder
         Marketing-Cookies, deshalb ist kein Cookie-Banner erforderlich. Soweit Cloudflare technisch notwendige Sicherheits-Cookies setzt, ist das in Abschnitt 4
         beschrieben.
       </p>
 
-      <h2>8. Kontaktaufnahme per E-Mail oder Telefon</h2>
+      <h2>9. Kontaktaufnahme per E-Mail oder Telefon</h2>
       <p>
         Wenn du per E-Mail oder telefonisch Kontakt mit uns aufnimmst, verarbeiten wir die von dir übermittelten Daten (z. B. Name, E-Mail-Adresse,
         Telefonnummer, Inhalt der Nachricht) ausschließlich zur Bearbeitung deiner Anfrage und für eventuelle Anschlussfragen. Rechtsgrundlage ist Art. 6 Abs. 1
@@ -142,7 +156,7 @@ export default function DatenschutzPage() {
         entgegenstehen.
       </p>
 
-      <h2>9. Externe Links</h2>
+      <h2>10. Externe Links</h2>
       <p>
         Diese Website enthält einfache Hyperlinks zu externen Websites, insbesondere zu GitHub und, in der Detailansicht, zu Registraren (z. B. Cloudflare,
         Porkbun, Namecheap, Spaceship, GoDaddy). Es sind keine Affiliate-Links. Erst beim aktiven Anklicken wird eine Verbindung zu den Servern des jeweiligen
@@ -150,7 +164,7 @@ export default function DatenschutzPage() {
         Datenverarbeitung haben wir keinen Einfluss; es gelten die Datenschutzerklärungen der Anbieter.
       </p>
 
-      <h2>10. Speicherdauer</h2>
+      <h2>11. Speicherdauer</h2>
       <ul>
         <li>Server-Log-Dateien (Hosting): höchstens 14 Tage.</li>
         <li>Zwischengespeicherter Domain-Status: bis zu 6 Stunden (vergeben) bzw. 10 Minuten (frei).</li>
@@ -159,7 +173,7 @@ export default function DatenschutzPage() {
         <li>Anfragen per E-Mail oder Telefon: bis zur Erledigung, danach nur, soweit gesetzliche Aufbewahrungspflichten bestehen.</li>
       </ul>
 
-      <h2>11. Deine Rechte als betroffene Person</h2>
+      <h2>12. Deine Rechte als betroffene Person</h2>
       <p>
         Du hast gegenüber uns jederzeit folgende Rechte hinsichtlich der dich betreffenden personenbezogenen Daten: Recht auf Auskunft (Art. 15 DSGVO),
         Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO), Datenübertragbarkeit (Art. 20 DSGVO) sowie
@@ -172,7 +186,7 @@ export default function DatenschutzPage() {
         einzulegen. Richte deinen Widerspruch formlos an <a href={`mailto:${site.contact}`}>{site.contact}</a>.
       </p>
 
-      <h2>12. Beschwerderecht bei der Aufsichtsbehörde (Art. 77 DSGVO)</h2>
+      <h2>13. Beschwerderecht bei der Aufsichtsbehörde (Art. 77 DSGVO)</h2>
       <p>
         Unbeschadet eines anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs hast du das Recht auf Beschwerde bei einer
         Datenschutz-Aufsichtsbehörde. Zuständig für unseren Sitz ist die Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW),
@@ -183,7 +197,7 @@ export default function DatenschutzPage() {
         ).
       </p>
 
-      <h2>13. Aktualität dieser Datenschutzerklärung</h2>
+      <h2>14. Aktualität dieser Datenschutzerklärung</h2>
       <p>
         Stand: Dezember 2026. Bei technischen Weiterentwicklungen unserer Website oder geänderten gesetzlichen Vorgaben wird diese Datenschutzerklärung
         entsprechend aktualisiert.

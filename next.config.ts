@@ -1,16 +1,17 @@
 import type { NextConfig } from "next";
 
+const analytics = process.env.NEXT_PUBLIC_ANALYTICS_ID ? (process.env.NEXT_PUBLIC_ANALYTICS_URL ?? "https://analytics.slxca.com") : "";
 const isDev = process.env.NODE_ENV !== "production";
 
 // Next injects inline bootstrap scripts, so script-src needs 'unsafe-inline' without nonces.
 // Everything else is locked to our own origin.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${analytics ? ` ${analytics}` : ""}${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `connect-src 'self'${analytics ? ` ${analytics}` : ""}${isDev ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
