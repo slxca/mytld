@@ -1,0 +1,54 @@
+name: Bug Report
+description: Wrong availability result, broken UI, or a crash in my.tld.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug in **my.tld**. A wrong "available" result is the most serious kind: please include the domain and what your registrar says.
+
+  - type: input
+    id: domain
+    attributes:
+      label: Domain (if the bug is about a result)
+      placeholder: "example.com"
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the expected behavior and what actually happened.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it?
+      options:
+        - mytld.dev
+        - Self-hosted
+        - Local dev server
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / Node.js version
+      description: Browser for UI bugs, Node.js and Redis (yes/no) for server bugs.
+      placeholder: "Firefox 140, or Node 24, no Redis"
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console or server output
+      description: Browser console errors or relevant server log lines.
+      render: shell
+    validations:
+      required: false

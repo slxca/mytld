@@ -1,0 +1,35 @@
+name: Feature Request
+description: Propose an improvement to domain search.
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        my.tld is deliberately small: one search page backed by a lookup engine. Accounts, favorites and APIs were removed on purpose.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this solve for someone searching for a domain?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the expected behavior.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Scope Alignment
+      options:
+        - label: This stays within domain search (no accounts, tracking or third-party scripts).
+          required: true
+        - label: I have checked existing issues to avoid duplicates.
+          required: true

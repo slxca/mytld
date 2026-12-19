@@ -94,6 +94,9 @@ export function useDomainStream() {
 
   useEffect(() => () => {
     for (const c of controllers.current) c.abort();
+    controllers.current.clear();
+    // Aborted requests must be retried after a remount (React strict mode in dev).
+    requested.current = new Set();
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     if (timer.current) clearTimeout(timer.current);
   }, []);

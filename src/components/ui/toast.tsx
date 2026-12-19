@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icons";
 
 /* ───────── store (module-level, no provider needed) ───────── */
 
-export type ToastKind = "success" | "error" | "info";
+type ToastKind = "success" | "error" | "info";
 
 type Toast = { id: number; kind: ToastKind; title: string; description?: string; duration: number };
 
@@ -24,7 +24,7 @@ function push(kind: ToastKind, title: string, description?: string, duration?: n
   return t.id;
 }
 
-export function dismissToast(id: number) {
+function dismissToast(id: number) {
   toasts = toasts.filter((t) => t.id !== id);
   emit();
 }
@@ -42,7 +42,8 @@ function subscribe(listener: () => void) {
 }
 
 const getSnapshot = () => toasts;
-const getServerSnapshot = (): Toast[] => [];
+const NO_TOASTS: Toast[] = [];
+const getServerSnapshot = () => NO_TOASTS;
 
 /* ───────── view ───────── */
 

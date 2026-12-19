@@ -2,12 +2,8 @@
 
 /*
  * Design tokens. Components only use the semantic names below (bg-surface,
- * text-danger, …); the raw values switch with the theme.
- *
- * Theme: <html data-theme="light|dark"> set before paint by ThemeScript.
- * Without it (no JS) the system preference decides.
+ * text-danger, …); the raw values are the dark theme.
  */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --font-sans: var(--font-inter);
@@ -32,7 +28,6 @@
   --color-danger: var(--t-danger);
   --color-warn: var(--t-warn);
   --color-info: var(--t-info);
-  --color-fav: var(--t-fav);
 
   /* the one primary action (register / buy) */
   --color-accent: var(--t-accent);
@@ -43,8 +38,7 @@
   --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-:root,
-[data-theme="dark"] {
+:root {
   color-scheme: dark;
   --t-bg: #0b0b0c;
   --t-surface: #111113;
@@ -59,51 +53,8 @@
   --t-danger: #fb7185;
   --t-warn: #fbbf24;
   --t-info: #7dd3fc;
-  --t-fav: #a78bfa;
   --t-accent: #3b82f6;
   --t-selection: rgb(52 211 153 / 0.3);
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: light;
-    --t-bg: #fafafa;
-    --t-surface: #ffffff;
-    --t-raised: #f4f4f5;
-    --t-line: #e7e7ea;
-    --t-line-strong: #d4d4d8;
-    --t-fg: #111113;
-    --t-muted: #52525b;
-    --t-faint: #6b6b74;
-    --t-brand: #047857;
-    --t-brand-ink: #ffffff;
-    --t-danger: #be123c;
-    --t-warn: #b45309;
-    --t-info: #0369a1;
-    --t-fav: #7c3aed;
-    --t-accent: #2563eb;
-    --t-selection: rgb(4 120 87 / 0.2);
-  }
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --t-bg: #fafafa;
-  --t-surface: #ffffff;
-  --t-raised: #f4f4f5;
-  --t-line: #e7e7ea;
-  --t-line-strong: #d4d4d8;
-  --t-fg: #111113;
-  --t-muted: #52525b;
-  --t-faint: #6b6b74;
-  --t-brand: #047857;
-  --t-brand-ink: #ffffff;
-  --t-danger: #be123c;
-  --t-warn: #b45309;
-  --t-info: #0369a1;
-  --t-fav: #7c3aed;
-  --t-accent: #2563eb;
-  --t-selection: rgb(4 120 87 / 0.2);
 }
 
 body {
@@ -122,19 +73,6 @@ body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-muted);
-}
-
-@utility kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.4rem;
-  height: 1.4rem;
-  padding: 0 0.35rem;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-faint);
 }
 
 .prose-legal h2 {

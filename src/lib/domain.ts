@@ -1,2 +1,2 @@
-/** Browser-safe re-export: see @mytld/engine/domain */
-export * from "@mytld/engine/domain";
+/** Browser-safe re-export of the engine's domain helpers. */
+export * from "@/engine/core/domain";

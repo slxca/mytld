@@ -2,5 +2,3 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   esbuild: true
-minimumReleaseAgeExclude:
-  - '@mytld/engine@1.0.0 || 1.0.1'

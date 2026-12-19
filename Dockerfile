@@ -1,64 +1,62 @@
 # syntax=docker/dockerfile:1.7
-# my.tld — production image for Coolify (Dockerfile build pack).
-#
-# Coolify settings:
-#   Build pack: Dockerfile · Ports Exposes: 3000 · Health check path: /api/health
-#   Env: DATABASE_URL, REDIS_URL, AUTH_SECRET, AUTH_URL=https://mytld.dev,
-#        AUTH_RESEND_KEY, AUTH_GITHUB_ID/SECRET, AUTH_GOOGLE_ID/SECRET, ADMIN_EMAILS
-# Migrations run automatically on container start (set SKIP_MIGRATIONS=1 to disable).
 
-ARG NODE_VERSION=24-alpine
-
-# ── deps: full install (cached until the lockfile changes) ──
-FROM node:${NODE_VERSION} AS deps
-RUN corepack enable
-WORKDIR /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile
-
-# ── build: Next.js standalone output ──
-FROM node:${NODE_VERSION} AS build
-RUN corepack enable
-WORKDIR /app
+# -----------------------------------------------------------------------------
+# Base build stage (Alpine + pnpm pinned to package.json)
+# -----------------------------------------------------------------------------
+FROM node:22-alpine AS build-base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
 ENV NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app
+
+RUN apk add --no-cache libc6-compat \
+  && npm install -g --no-audit --no-fund pnpm@12.18.0
+
+# -----------------------------------------------------------------------------
+# 1. Install dependencies (cached via BuildKit pnpm store mount)
+# -----------------------------------------------------------------------------
+FROM build-base AS deps
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+  pnpm install --frozen-lockfile
+
+# -----------------------------------------------------------------------------
+# 2. Build Next.js standalone bundle
+# -----------------------------------------------------------------------------
+FROM build-base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+ENV NODE_ENV=production
 RUN pnpm build
 
-# ── migrator: tiny, flat node_modules with just what migrate.mjs needs ──
-FROM node:${NODE_VERSION} AS migrator
-WORKDIR /migrator
-COPY package.json ./package.ref.json
-RUN DRIZZLE=$(node -p "require('./package.ref.json').dependencies['drizzle-orm']") \
- && PG=$(node -p "require('./package.ref.json').dependencies['postgres']") \
- && echo '{"type":"module","private":true}' > package.json \
- && npm install --omit=dev --no-audit --no-fund "drizzle-orm@$DRIZZLE" "postgres@$PG" \
- && rm package.ref.json
-COPY scripts/migrate.mjs ./scripts/migrate.mjs
-COPY drizzle ./drizzle
-
-# ── runtime ──
-FROM node:${NODE_VERSION} AS runner
+# -----------------------------------------------------------------------------
+# 3. Minimal, hardened non-root runtime image
+# -----------------------------------------------------------------------------
+FROM node:22-alpine AS runner
 WORKDIR /app
-ENV NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1 \
-    PORT=3000 \
-    HOSTNAME=:: \
-    UV_THREADPOOL_SIZE=16
 
-RUN addgroup -S app && adduser -S app -G app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
 
-COPY --from=build    --chown=app:app /app/.next/standalone ./
-COPY --from=build    --chown=app:app /app/.next/static ./.next/static
-COPY --from=build    --chown=app:app /app/public ./public
-COPY --from=migrator --chown=app:app /migrator ./migrator
-COPY --chown=app:app scripts/docker-entrypoint.sh ./docker-entrypoint.sh
+# Create unprivileged user & remove package managers not needed at runtime
+RUN addgroup --system --gid 1001 nodejs \
+  && adduser --system --uid 1001 nextjs \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
-USER app
+# Copy only the minimal standalone server, static chunks, and public assets
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+
 EXPOSE 3000
 
-HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
-  CMD wget -qO- "http://localhost:${PORT}/api/health" >/dev/null || exit 1
+# Zero-dependency Node healthcheck for Coolify zero-downtime rolling deploys
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-ENTRYPOINT ["./docker-entrypoint.sh"]
+CMD ["node", "server.js"]

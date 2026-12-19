@@ -1,161 +1,192 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
-import { getSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Datenschutz",
-  alternates: { canonical: "/datenschutz", languages: { en: "/privacy" } },
+  description: `Datenschutzerklärung gemäß DSGVO und TDDDG für ${site.name}.`,
+  alternates: { canonical: "/datenschutz" },
 };
 
-// Beschreibt, was der Code tatsächlich tut. Vor dem Launch prüfen lassen, keine Rechtsberatung.
-export default async function DatenschutzPage() {
-  const { apiLogRetentionDays, auditLogRetentionDays } = await getSettings();
-  const op = site.operator;
-  const mail = <a href={`mailto:${site.contact}`}>{site.contact}</a>;
+const op = site.operator;
+const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
+// Beschreibt, was der Code tatsächlich tut. Bei Änderungen an Datenflüssen (Hosting, CDN, Resolver,
+// Speicherung) muss dieser Text mitgeändert werden. Keine Rechtsberatung.
+export default function DatenschutzPage() {
   return (
-    <LegalPage title="Datenschutzerklärung" updated="November 2026" lang="de" alternate="/privacy">
+    <LegalPage title="Datenschutzerklärung" updated="Dezember 2026">
+      <h2>1. Datenschutz auf einen Blick</h2>
       <p>
-        my.tld ist darauf ausgelegt, so wenig Daten wie möglich zu erheben. Es gibt keine Werbung, keine Analyse-Tools und keine Tracker von Drittanbietern. Hier steht,
-        welche Daten wir verarbeiten und warum.
+        Mit dieser Datenschutzerklärung informieren wir dich gemäß Art. 13 DSGVO über Art, Umfang und Zweck der Verarbeitung personenbezogener Daten beim Besuch
+        von {site.name} ({site.url}). {site.name} ist darauf ausgelegt, so wenig Daten wie möglich zu erheben: Es gibt kein Benutzerkonto, keine Werbung, keine
+        Analyse- oder Tracking-Tools, keine Social-Media-Plugins und keine extern eingebundenen Schriften. Die Übertragung erfolgt verschlüsselt über HTTPS (TLS).
       </p>
 
-      <h2>Verantwortlicher</h2>
+      <h2>2. Verantwortlicher (Art. 4 Nr. 7 DSGVO)</h2>
       <p>
-        {op.name}, {op.street}, {op.city}, Deutschland. Siehe <Link href="/impressum">Impressum</Link>. Kontakt: {mail}.
+        {op.name}
+        <br />
+        {op.street}
+        <br />
+        {op.city}
+        <br />
+        {op.country}
+        <br />
+        Telefon: <a href={op.phoneHref}>{op.phoneDisplay}</a>
+        <br />
+        E-Mail: <a href={`mailto:${site.contact}`}>{site.contact}</a>
+        <br />
+        Siehe auch das <Link href="/impressum">Impressum</Link>.
       </p>
 
-      <h2>Domain-Suchen</h2>
+      <h2>3. Hosting und Server-Log-Dateien (ph24)</h2>
+      <p>
+        Diese Website wird gehostet bei Nicolas Janzen, Einzelunternehmen, handelnd als ph24 (ehemals ProHosting24), Hanauer Landstraße 328–330, 60314 Frankfurt am
+        Main, Deutschland (
+        <a href="https://ph24.io" {...ext}>
+          ph24.io
+        </a>
+        ).
+      </p>
+      <p>
+        Die Datenverarbeitung findet ausschließlich in Deutschland (EU/EWR) in nach ISO/IEC 27001 zertifizierten Rechenzentren in Frankfurt am Main (NTT Global Data
+        Centers EMEA GmbH, Rechenzentrum Frankfurt 2) und Offenbach am Main (maincubes one GmbH, Rechenzentrum FRA01) statt; Netzanbindung und DDoS-Schutz erfolgen
+        über SYNLINQ, Inh. Oliver Horscht (Frankfurt am Main). Mit ph24 besteht ein Vertrag zur Auftragsverarbeitung (AVV) gemäß Art. 28 DSGVO. Soweit für
+        TLS-Zertifikate Let&apos;s Encrypt (Internet Security Research Group, USA) eingesetzt wird, werden ausschließlich die Domainnamen des Zertifikats und keine
+        Besucherdaten übermittelt.
+      </p>
+      <p>
+        Beim Aufruf der Website werden technisch notwendige Verbindungsdaten in Server-Log-Dateien erfasst (u. a. IP-Adresse, Datum und Uhrzeit der Anfrage,
+        aufgerufene Ressource, HTTP-Statuscode, übertragene Datenmenge, Referrer-URL, Browsertyp und Betriebssystem). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f
+        DSGVO (berechtigtes Interesse an der technisch fehlerfreien, sicheren und stabilen Bereitstellung dieser Website) in Verbindung mit Art. 28 DSGVO.
+        Protokoll- und Monitoring-Daten werden ausschließlich für Sicherheit und Fehleranalyse vorgehalten und automatisiert gelöscht (Infrastruktur-Protokolle
+        maximal 14 Tage).
+      </p>
+      <p>
+        Hinweis: Wenn du eine Suche über einen Link oder nach einem Neuladen aufrufst, steht der gesuchte Name in der Adresse (<code>/?q=name</code>) und kann
+        dadurch in den Server-Protokollen erscheinen. Die Suche selbst läuft über eine <code>POST</code>-Anfrage, deren Inhalt wir nicht protokollieren.
+      </p>
+
+      <h2>4. Sicherheit und DDoS-Schutz (Cloudflare)</h2>
+      <p>
+        Zur Absicherung dieser Website gegen DDoS-Angriffe, schädlichen Datenverkehr und automatisierten Missbrauch sowie zur sicheren und performanten
+        Auslieferung nutzen wir Dienste von Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA (EU-Ansprechpartner: Cloudflare Germany GmbH,
+        Rosental 7, c/o Mindspace, 80331 München).
+      </p>
+      <p>
+        Hierbei wird der Datenverkehr zwischen deinem Browser und unserem Server über das globale Netzwerk von Cloudflare geleitet. Cloudflare verarbeitet
+        technische Verbindungsdaten (insbesondere IP-Adresse, HTTP-Header, aufgerufene URL, Zeitstempel und Sicherheitsmetadaten). Zur Erkennung und Abwehr von Bots
+        oder Angriffen kann Cloudflare im Bedarfsfall technisch zwingend erforderliche Sicherheits-Cookies (z. B. <code>__cf_bm</code> oder{" "}
+        <code>cf_clearance</code>) setzen.
+      </p>
+      <p>
+        Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (überwiegendes berechtigtes Interesse an der IT-Sicherheit, Verfügbarkeit und Abwehr von Cyberangriffen)
+        sowie für technisch zwingend erforderliche Sicherheits-Cookies § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für die Bereitstellung des ausdrücklich
+        gewünschten digitalen Dienstes). Die Verarbeitung erfolgt auf Basis eines Auftragsverarbeitungsvertrags (Data Processing Addendum) gemäß Art. 28 DSGVO.
+        Cloudflare, Inc. ist nach dem EU-US Data Privacy Framework (DPF) zertifiziert (Angemessenheitsbeschluss gemäß Art. 45 DSGVO); ergänzend sind
+        EU-Standardvertragsklauseln gemäß Art. 46 Abs. 2 lit. c DSGVO vereinbart. Weitere Informationen:{" "}
+        <a href="https://www.cloudflare.com/privacypolicy/" {...ext}>
+          cloudflare.com/privacypolicy
+        </a>
+        .
+      </p>
+
+      <h2>5. Domain-Suche</h2>
+      <p>Wenn du nach einem Namen suchst, verarbeiten wir den eingegebenen Namen, um festzustellen, ob die jeweilige Domain verfügbar ist:</p>
       <ul>
         <li>
-          Die gesuchten Namen werden an öffentliche DNS-Resolver (Cloudflare, Google) sowie an die RDAP- und WHOIS-Dienste der zuständigen Registries übermittelt. Nur
-          so lässt sich feststellen, ob eine Domain verfügbar ist.
+          Der Name wird mit den zu prüfenden Endungen (z. B. <code>.com</code>, <code>.de</code>) an unseren Server gesendet und dort geprüft. Wir führen keinen
+          Suchverlauf und ordnen Suchen keiner Person zu.
         </li>
         <li>
-          Der Status jeder Domain (frei/vergeben) wird bis zu 6 Stunden zwischengespeichert, damit wiederholte Abfragen schnell sind. Dieser Cache speichert nicht, wer
-          gesucht hat, und wir führen keinen Suchverlauf.
+          Für die Prüfung fragt unser Server öffentliche DNS-Resolver (standardmäßig Cloudflare, 1.1.1.1, und Google, 8.8.8.8; je nach Konfiguration ein eigener
+          Resolver) sowie die RDAP- und WHOIS-Dienste der jeweils zuständigen Registries ab. Diese Anbieter erhalten den geprüften Domainnamen und die
+          IP-Adresse unseres Servers, nicht deine IP-Adresse. Cloudflare, Inc. und Google LLC (USA) sind nach dem EU-US Data Privacy Framework zertifiziert. Die
+          Registries sitzen weltweit; die Abfrage erfolgt, weil sie für die Prüfung erforderlich ist (Art. 49 Abs. 1 lit. b bzw. lit. f DSGVO, soweit kein
+          Angemessenheitsbeschluss besteht). Personenbezogene Daten von dir sind in diesen Abfragen nicht enthalten.
         </li>
-        <li>Wir verkaufen deine Suchen nicht, geben sie nicht weiter und nutzen sie nicht selbst. Wir registrieren keine Domains, nach denen du suchst.</li>
+        <li>
+          Das Ergebnis jeder Domain (frei oder vergeben) wird bis zu 6 Stunden (vergeben) bzw. 10 Minuten (frei) zwischengespeichert, damit wiederholte Abfragen
+          schnell sind und die Registries nicht überlastet werden. Der Cache enthält nur den Domainnamen und den Status, keine Angaben dazu, wer gesucht hat.
+        </li>
+        <li>
+          Öffnest du die Detailansicht einer vergebenen Domain, rufen wir von der Registry öffentliche Registrierungsdaten (RDAP) ab, etwa Registrar, Datum und
+          Nameserver, und halten sie bis zu 1 Stunde im Zwischenspeicher. Wir zeigen nur technische Angaben zur Domain, keine Daten zum Inhaber.
+        </li>
+        <li>Wir registrieren keine Domains, nach denen du suchst, und geben deine Suchen nicht weiter.</li>
         <li>Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am Betrieb des Dienstes).</li>
       </ul>
 
-      <h2>Missbrauchsschutz</h2>
+      <h2>6. Missbrauchsschutz</h2>
       <p>
-        Um Missbrauch zu verhindern, zählen wir Anfragen pro IP-Adresse in festen Zeitfenstern von einer Minute. Der Zähler wird im Arbeitsspeicher gehalten und
-        verfällt nach einer Minute. Für Anmelde-E-Mails gilt zusätzlich ein Zähler pro IP-Adresse und pro E-Mail-Adresse, der nach zehn Minuten verfällt.
-        Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
+        Um Missbrauch und Überlastung zu verhindern, zählen wir Anfragen pro IP-Adresse in festen Zeitfenstern von einer Minute. Der Zähler wird im
+        Arbeitsspeicher oder in einem Redis-Zwischenspeicher auf dem Server gehalten und verfällt nach einer Minute. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO
+        (berechtigtes Interesse an Verfügbarkeit und Schutz des Dienstes und der abgefragten Registries).
       </p>
 
-      <h2>Favoriten</h2>
-      <ul>
-        <li>Ohne Anmeldung: Favoriten und letzte Suchen werden nur im lokalen Speicher deines Browsers abgelegt und verlassen dein Gerät nicht.</li>
-        <li>
-          Mit Anmeldung: Favoriten werden in unserer Datenbank gespeichert und deinem Konto zugeordnet, damit du sie auf allen Geräten nutzen kannst. Du kannst sie
-          jederzeit entfernen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des gewünschten Dienstes).
-        </li>
-      </ul>
-
-      <h2>API</h2>
-      <ul>
-        <li>
-          <strong>Keys:</strong> Pro API-Key speichern wir den Namen, ein kurzes Präfix, einen Einweg-Hash (nie den Key selbst), den Erstellungszeitpunkt und die
-          letzte Nutzung. Du kannst Keys jederzeit in deinem Dashboard widerrufen.
-        </li>
-        <li>
-          <strong>Anfrageprotokoll:</strong> Zu jeder API-Anfrage speichern wir Zeitpunkt, Pfad-Filter, geprüften Namen, Anzahl der Endungen, verbrauchte Tokens,
-          Statuscode und den verwendeten Key bzw. die verbundene App. Das dient deinem Nutzungs-Dashboard, der Token-Abrechnung und dem Schutz vor Missbrauch. Das Protokoll wird nach{" "}
-          {apiLogRetentionDays} Tagen automatisch gelöscht.
-        </li>
-        <li>
-          <strong>API-Einstellungen deines Kontos:</strong> Token-Guthaben, ob der API-Zugriff aktiviert ist und gegebenenfalls ein individuelles Rate-Limit. Diese
-          Angaben bleiben gespeichert, solange dein Konto besteht.
-        </li>
-        <li>
-          <strong>Verbundene Apps (MCP):</strong> Wenn du dich in einem KI-Tool wie Claude Code mit deinem my.tld-Konto anmeldest, speichern wir den Namen und die
-          Weiterleitungsadressen der App, wie sie sie registriert hat, deine Zustimmung (wann verbunden, wann zuletzt genutzt) sowie Einweg-Hashes ihrer Zugriffs-
-          und Refresh-Tokens (nie die Tokens selbst). Die App erhält keinen Zugriff auf deine E-Mail-Adresse, Favoriten oder Einstellungen. Du kannst Apps jederzeit
-          in deinem Dashboard trennen; abgelaufene Tokens werden automatisch gelöscht.
-        </li>
-        <li>Für das Rate-Limit nutzen wir kurzlebige Zähler pro Konto, die nach einer Minute verfallen.</li>
-        <li>Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der API) und Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch).</li>
-      </ul>
-
-      <h2>Konto und Anmeldung</h2>
-      <ul>
-        <li>Ein Konto ist freiwillig. Wenn du dich anmeldest, speichern wir deine E-Mail-Adresse und, sofern der Anbieter sie übermittelt, deinen Namen und dein Profilbild.</li>
-        <li>
-          <strong>E-Mail-Link:</strong> Die Anmelde-E-Mail versenden wir über Resend (Resend, Inc., USA). Resend verarbeitet deine E-Mail-Adresse, um die Nachricht
-          zuzustellen.
-        </li>
-        <li>
-          <strong>GitHub / Google:</strong> Wenn du dich über einen dieser Anbieter anmeldest, wirst du dorthin weitergeleitet und wir erhalten dein Basisprofil. Es
-          gelten zusätzlich die Datenschutzbestimmungen des jeweiligen Anbieters.
-        </li>
-        <li>Übermittlungen in die USA erfolgen je nach Anbieter auf Grundlage des EU-US Data Privacy Framework oder von Standardvertragsklauseln.</li>
-      </ul>
-
-      <h2>Cookies</h2>
+      <h2>7. Cookies und lokale Speicherung</h2>
       <p>
-        Wir setzen nur Cookies, die für die Anmeldung technisch notwendig sind: ein Sitzungs-Cookie und kurzlebige Sicherheits-Cookies (CSRF, Callback). Es gibt keine
-        Tracking- oder Marketing-Cookies und deshalb auch keinen Cookie-Banner.
+        {site.name} selbst setzt keine Cookies und speichert nichts im LocalStorage oder SessionStorage deines Browsers. Es gibt keine Tracking- oder
+        Marketing-Cookies, deshalb ist kein Cookie-Banner erforderlich. Soweit Cloudflare technisch notwendige Sicherheits-Cookies setzt, ist das in Abschnitt 4
+        beschrieben.
       </p>
 
-      <h2>Hosting</h2>
+      <h2>8. Kontaktaufnahme per E-Mail oder Telefon</h2>
       <p>
-        Der Dienst läuft auf Servern der Hetzner Online GmbH in Deutschland. Beim Aufruf der Website übermittelt dein Browser technische Daten (z. B. IP-Adresse,
-        User-Agent, Zeitpunkt der Anfrage). Diese Daten sind für die Auslieferung der Website erforderlich und werden nicht zur Profilbildung genutzt.
+        Wenn du per E-Mail oder telefonisch Kontakt mit uns aufnimmst, verarbeiten wir die von dir übermittelten Daten (z. B. Name, E-Mail-Adresse,
+        Telefonnummer, Inhalt der Nachricht) ausschließlich zur Bearbeitung deiner Anfrage und für eventuelle Anschlussfragen. Rechtsgrundlage ist Art. 6 Abs. 1
+        lit. b DSGVO (sofern deine Anfrage auf einen Vertrag gerichtet ist) bzw. Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der effektiven Bearbeitung
+        von Anfragen). Die Daten werden gelöscht, sobald sie für den Zweck nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten
+        entgegenstehen.
       </p>
 
-      <h2>Nutzungsstatistik</h2>
+      <h2>9. Externe Links</h2>
       <p>
-        Wir zählen, wie viele Suchen und Domain-Prüfungen pro Tag stattfinden. Das sind anonyme Summen ohne Namen, IP-Adressen oder Nutzer-IDs, die nach 40 Tagen
-        gelöscht werden. Für die API werten wir das Anfrageprotokoll zusammengefasst aus (Tokens und Anfragen pro Tag, Statuscodes, Pfad-Filter).
+        Diese Website enthält einfache Hyperlinks zu externen Websites, insbesondere zu GitHub und, in der Detailansicht, zu Registraren (z. B. Cloudflare,
+        Porkbun, Namecheap, Spaceship, GoDaddy). Es sind keine Affiliate-Links. Erst beim aktiven Anklicken wird eine Verbindung zu den Servern des jeweiligen
+        Anbieters hergestellt; dabei erhält der Anbieter u. a. deine IP-Adresse und den Domainnamen in der Link-Adresse. Auf Art und Umfang der dortigen
+        Datenverarbeitung haben wir keinen Einfluss; es gelten die Datenschutzerklärungen der Anbieter.
       </p>
 
-      <h2>Zugriff durch unser Team</h2>
-      <p>Der Zugriff auf personenbezogene Daten ist nach Rollen beschränkt und auf das jeweils Nötige begrenzt:</p>
+      <h2>10. Speicherdauer</h2>
       <ul>
-        <li>
-          <strong>Analysten</strong> sehen ausschließlich zusammengefasste Statistiken (Anzahl der Nutzer, Registrierungen, Suchen, API-Nutzung und beliebte
-          Endungen). Einzelne Konten sehen sie nicht.
-        </li>
-        <li>
-          <strong>Administratoren</strong> sehen zusätzlich die Kontoliste mit E-Mail-Adresse, Name, Rolle, Registrierungsdatum, letzter Aktivität, Token-Guthaben
-          und der Anzahl von Favoriten und API-Keys sowie die API-Nutzung pro Konto in zusammengefasster Form (Tokens pro Tag, Statuscodes). Welche Namen du
-          gesucht oder über die API geprüft hast, sehen sie nie, ebenso wenig deine API-Keys.
-        </li>
-        <li>
-          Administratoren können Rollen ändern, Token-Guthaben und Rate-Limits anpassen, den API-Zugriff deaktivieren, API-Keys widerrufen sowie Konten sperren und
-          löschen, etwa wenn du mehr Tokens anfragst oder um Missbrauch zu stoppen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO.
-        </li>
+        <li>Server-Log-Dateien (Hosting): höchstens 14 Tage.</li>
+        <li>Zwischengespeicherter Domain-Status: bis zu 6 Stunden (vergeben) bzw. 10 Minuten (frei).</li>
+        <li>Zwischengespeicherte Registrierungsdaten der Detailansicht: bis zu 1 Stunde.</li>
+        <li>Zähler zum Missbrauchsschutz: 1 Minute.</li>
+        <li>Anfragen per E-Mail oder Telefon: bis zur Erledigung, danach nur, soweit gesetzliche Aufbewahrungspflichten bestehen.</li>
       </ul>
 
-      <h2>Sperrung von Konten und Audit-Protokoll</h2>
+      <h2>11. Deine Rechte als betroffene Person</h2>
       <p>
-        Um Missbrauch zu verhindern, können wir Konten sperren. Jede administrative Aktion (Rollenänderungen, Anpassungen von Tokens und Rate-Limits, API-Zugriff,
-        Widerruf von Keys, Sperrungen, Löschungen und Änderungen an Einstellungen) wird in einem internen Protokoll mit handelndem Administrator, betroffenem Konto
-        (ID und E-Mail-Adresse), Aktion und Zeitpunkt festgehalten. Das dient der Rechenschaftspflicht (Art. 5 Abs. 2 DSGVO) auf Grundlage von Art. 6 Abs. 1 lit. f
-        DSGVO. Einträge werden nach {auditLogRetentionDays} Tagen automatisch gelöscht, auch wenn das betroffene Konto schon vorher gelöscht wurde.
+        Du hast gegenüber uns jederzeit folgende Rechte hinsichtlich der dich betreffenden personenbezogenen Daten: Recht auf Auskunft (Art. 15 DSGVO),
+        Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO), Datenübertragbarkeit (Art. 20 DSGVO) sowie
+        Widerruf einer ggf. erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO). Wende dich dafür an{" "}
+        <a href={`mailto:${site.contact}`}>{site.contact}</a>.
+      </p>
+      <p>
+        <strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Soweit wir personenbezogene Daten auf Grundlage unseres berechtigten Interesses nach Art. 6 Abs. 1
+        lit. f DSGVO verarbeiten, hast du das Recht, aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung
+        einzulegen. Richte deinen Widerspruch formlos an <a href={`mailto:${site.contact}`}>{site.contact}</a>.
       </p>
 
-      <h2>Speicherdauer</h2>
-      <ul>
-        <li>Konto, Favoriten, API-Keys und verbundene Apps: bis du sie oder dein Konto löschst.</li>
-        <li>Zugriffs-Tokens von Apps: 1 Stunde; Refresh-Tokens: 30 Tage, höchstens 180 Tage pro Verbindung.</li>
-        <li>API-Anfrageprotokoll: {apiLogRetentionDays} Tage.</li>
-        <li>Admin-Audit-Protokoll: {auditLogRetentionDays} Tage.</li>
-        <li>Anonyme tägliche Nutzungszähler: 40 Tage.</li>
-        <li>Nicht genutzte Anmeldelinks: Sie verfallen nach 24 Stunden und werden dann gelöscht.</li>
-      </ul>
-
-      <h2>Deine Rechte</h2>
+      <h2>12. Beschwerderecht bei der Aufsichtsbehörde (Art. 77 DSGVO)</h2>
       <p>
-        Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung, auf Datenübertragbarkeit sowie ein Widerspruchsrecht (Art. 15–21
-        DSGVO). Angemeldete Nutzer können die häufigsten davon selbst auf der <Link href="/dashboard/account">Kontoseite</Link> wahrnehmen: alle gespeicherten Daten als JSON
-        herunterladen (inklusive API-Keys und Nutzung) oder das Konto samt aller Favoriten, API-Keys und API-Protokolle sofort löschen. Für alles Weitere schreib an {mail}. Außerdem hast du das Recht, dich bei einer
-        Datenschutz-Aufsichtsbehörde zu beschweren.
+        Unbeschadet eines anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs hast du das Recht auf Beschwerde bei einer
+        Datenschutz-Aufsichtsbehörde. Zuständig für unseren Sitz ist die Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW),
+        Kavalleriestraße 2–4, 40213 Düsseldorf (
+        <a href="https://www.ldi.nrw.de" {...ext}>
+          ldi.nrw.de
+        </a>
+        ).
+      </p>
+
+      <h2>13. Aktualität dieser Datenschutzerklärung</h2>
+      <p>
+        Stand: Dezember 2026. Bei technischen Weiterentwicklungen unserer Website oder geänderten gesetzlichen Vorgaben wird diese Datenschutzerklärung
+        entsprechend aktualisiert.
       </p>
     </LegalPage>
   );

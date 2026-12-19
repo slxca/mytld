@@ -1,2 +1,2 @@
-/** Browser-safe re-export: see @mytld/engine/tlds */
-export * from "@mytld/engine/tlds";
+/** Browser-safe re-export of the engine's TLD list. */
+export * from "@/engine/core/tlds";

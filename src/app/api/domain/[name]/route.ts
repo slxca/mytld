@@ -1,7 +1,7 @@
-import { clientIp } from "@/lib/client-ip";
+import { clientIp } from "@/server/client-ip";
 import { isValidDomain } from "@/lib/domain";
-import { getDomainDetails } from "@/lib/domain-details";
-import { rateLimit } from "@/lib/ratelimit";
+import { getDomainDetails } from "@/server/domain-details";
+import { rateLimit } from "@/server/ratelimit";
 
 /** GET /api/domain/example.com → RDAP details for the detail sheet. */
 export async function GET(req: Request, ctx: RouteContext<"/api/domain/[name]">) {
