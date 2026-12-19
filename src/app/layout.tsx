@@ -23,8 +23,16 @@ export const metadata: Metadata = {
   creator: site.operator.name,
   category: "technology",
   openGraph: { type: "website", siteName: site.name, url: "/", title, description: site.description, locale: "en_US" },
-  twitter: { card: "summary_large_image", title, description: site.description },
+  twitter: { card: "summary_large_image", site: "@slxca", creator: "@slxca", title, description: site.description },
   alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-icon.png",
+  },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
 };
 
